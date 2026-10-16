@@ -46,6 +46,10 @@ export function createRouter() {
           element: page(() => import('@/features/reportes/pages/ReportesPage'), 'reportes.ver'),
         },
         {
+          path: 'reportes/constructor',
+          element: page(() => import('@/features/reportes/builder/BuilderPage'), 'reportes.constructor'),
+        },
+        {
           path: 'reportes/:id',
           element: page(() => import('@/features/reportes/pages/ReportePage'), 'reportes.ver'),
         },
