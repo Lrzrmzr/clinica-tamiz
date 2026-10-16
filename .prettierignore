@@ -1,0 +1,6 @@
+dist
+coverage
+android
+ios
+docs
+src/core/db/seed/catalogos-seed.json
