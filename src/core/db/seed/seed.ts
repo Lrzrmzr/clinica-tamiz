@@ -75,7 +75,11 @@ type Audit = readonly [string, string, string, string];
 
 async function seedIdentidad(tx: SqlExecutor, seed: SeedFile, now: string): Promise<string> {
   for (const [code, p] of Object.entries(PERMISSIONS)) {
-    await tx.run('INSERT INTO permisos (code, modulo, descripcion) VALUES (?, ?, ?)', [code, p.modulo, p.descripcion]);
+    await tx.run('INSERT INTO permisos (code, modulo, descripcion) VALUES (?, ?, ?)', [
+      code,
+      p.modulo,
+      p.descripcion,
+    ]);
   }
 
   const admin = seed.identidad_seed.usuarios.find((u) => u.es_sistema);
@@ -170,7 +174,15 @@ async function seedPaquetes(tx: SqlExecutor, seed: SeedFile, estudioIds: Map<str
       `INSERT INTO paquetes (id, code, label, export_label, seleccion_libre, sort_order, active,
          created_at, created_by, updated_at, updated_by)
        VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?)`,
-      [id, p.code, p.label, p.seleccion_libre ? null : (p.aliases[0] ?? null), p.seleccion_libre ? 1 : 0, i + 1, ...audit],
+      [
+        id,
+        p.code,
+        p.label,
+        p.seleccion_libre ? null : (p.aliases[0] ?? null),
+        p.seleccion_libre ? 1 : 0,
+        i + 1,
+        ...audit,
+      ],
     );
     for (const code of p.estudios) {
       const estudioId = estudioIds.get(code);
@@ -204,7 +216,13 @@ async function seedMedios(tx: SqlExecutor, seed: SeedFile, audit: Audit) {
 }
 
 async function seedPediatras(tx: SqlExecutor, seed: SeedFile, audit: Audit) {
-  const insert = (id: string, titulo: string | null, nombre: string, especial: string | null, notas: string | null) =>
+  const insert = (
+    id: string,
+    titulo: string | null,
+    nombre: string,
+    especial: string | null,
+    notas: string | null,
+  ) =>
     tx.run(
       `INSERT INTO pediatras (id, titulo, nombre, nombre_norm, especial, notas, active,
          created_at, created_by, updated_at, updated_by)

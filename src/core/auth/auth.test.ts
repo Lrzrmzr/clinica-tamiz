@@ -18,7 +18,12 @@ describe('LocalSingleUserProvider', () => {
 });
 
 describe('assertCan', () => {
-  const sinPermisos: Actor = { id: 'u', nombre: 'Consulta', deviceId: 'd', permisos: new Set(['reportes.ver']) };
+  const sinPermisos: Actor = {
+    id: 'u',
+    nombre: 'Consulta',
+    deviceId: 'd',
+    permisos: new Set(['reportes.ver']),
+  };
 
   it('permite cuando el actor tiene el permiso', () => {
     expect(can(sinPermisos, 'reportes.ver')).toBe(true);
@@ -61,7 +66,9 @@ describe('bitácora', () => {
         motivo: '  corrección  ',
       }),
     );
-    await t.db.transaction((tx) => registrar(tx, actor, { accion: 'crear', entidad: 'pediatra', entidadId: 'p1' }));
+    await t.db.transaction((tx) =>
+      registrar(tx, actor, { accion: 'crear', entidad: 'pediatra', entidadId: 'p1' }),
+    );
 
     const todas = await consultarBitacora(t.db);
     expect(todas).toHaveLength(2);
@@ -73,7 +80,9 @@ describe('bitácora', () => {
       despues: { label: 'Pública' },
       motivo: 'corrección',
     });
-    const row = await t.db.get<{ device_id: string }>('SELECT device_id FROM bitacora WHERE entidad_id = ?', ['i1']);
+    const row = await t.db.get<{ device_id: string }>('SELECT device_id FROM bitacora WHERE entidad_id = ?', [
+      'i1',
+    ]);
     expect(row?.device_id).toBe(t.deviceId);
   });
 });

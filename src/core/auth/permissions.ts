@@ -15,7 +15,10 @@ export const PERMISSIONS = {
   'reportes.constructor': { modulo: 'reportes', descripcion: 'Usar el constructor de reportes' },
   'catalogos.ver': { modulo: 'catalogos', descripcion: 'Ver catálogos' },
   'catalogos.editar': { modulo: 'catalogos', descripcion: 'Editar catálogos de operación' },
-  'catalogos.editar_protegidos': { modulo: 'catalogos', descripcion: 'Editar catálogos de sistema protegidos' },
+  'catalogos.editar_protegidos': {
+    modulo: 'catalogos',
+    descripcion: 'Editar catálogos de sistema protegidos',
+  },
   'pediatras.alta_rapida': { modulo: 'catalogos', descripcion: 'Dar de alta pediatras desde la captura' },
   'pediatras.fusionar': { modulo: 'catalogos', descripcion: 'Fusionar pediatras duplicados' },
   'importacion.ejecutar': { modulo: 'datos', descripcion: 'Importar Excel' },

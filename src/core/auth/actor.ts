@@ -16,7 +16,10 @@ export function can(actor: Actor, permission: Permission): boolean {
 /** Verificación en servicios: la UI oculta, el servicio vuelve a validar (§9.4). */
 export function assertCan(actor: Actor, permission: Permission): void {
   if (!can(actor, permission)) {
-    throw new AppError('FORBIDDEN', `No tienes permiso para: ${PERMISSIONS[permission].descripcion.toLowerCase()}`);
+    throw new AppError(
+      'FORBIDDEN',
+      `No tienes permiso para: ${PERMISSIONS[permission].descripcion.toLowerCase()}`,
+    );
   }
 }
 

@@ -27,7 +27,8 @@ describe('migración 001 + seed', () => {
 
   it('el catálogo de permisos del código coincide con el del JSON', () => {
     const json = Object.values(
-      (DEFAULT_SEED as unknown as { identidad_seed: { permisos: Record<string, string[]> } }).identidad_seed.permisos,
+      (DEFAULT_SEED as unknown as { identidad_seed: { permisos: Record<string, string[]> } }).identidad_seed
+        .permisos,
     ).flat();
     expect([...json].sort()).toEqual([...ALL_PERMISSIONS].sort());
   });

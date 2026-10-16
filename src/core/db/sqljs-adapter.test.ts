@@ -75,6 +75,8 @@ describe('migrate', () => {
 
   it('rechaza versiones duplicadas', async () => {
     const db = await createMemoryDb();
-    await expect(migrate(db, [migrations[0]!, { ...migrations[1]!, version: 1 }])).rejects.toThrow(/duplicada/);
+    await expect(migrate(db, [migrations[0]!, { ...migrations[1]!, version: 1 }])).rejects.toThrow(
+      /duplicada/,
+    );
   });
 });
