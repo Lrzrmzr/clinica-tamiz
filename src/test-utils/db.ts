@@ -35,3 +35,51 @@ export async function codeId(
   if (!row) throw new Error(`No existe ${table}.${code}`);
   return row.id;
 }
+
+let folioSeq = 9000;
+
+/**
+ * Inserta una atención directamente en la BD (sin pasar por el servicio),
+ * para pruebas de catálogos y reportes. Por defecto: Paquete 4, Facebook.
+ */
+export async function insertAtencionRaw(
+  t: TestDb,
+  overrides: Record<string, string | number | null> = {},
+  estudios: Record<string, 'realizado' | 'pendiente' | 'cancelado'> = {},
+): Promise<string> {
+  const id = crypto.randomUUID();
+  const v: Record<string, string | number | null> = {
+    id,
+    folio: folioSeq++,
+    fecha: '2026-10-05',
+    genero_id: await itemId(t.db, 'genero', 'M'),
+    rango_edad_id: await itemId(t.db, 'rango_edad_paciente', '1_3M'),
+    madre_rango_edad_id: await itemId(t.db, 'rango_edad_padres', 'GT30'),
+    madre_escolaridad_id: await itemId(t.db, 'escolaridad', 'LIC'),
+    padre_rango_edad_id: await itemId(t.db, 'rango_edad_padres', 'GT30'),
+    padre_escolaridad_id: await itemId(t.db, 'escolaridad', 'LIC'),
+    institucion_id: await itemId(t.db, 'institucion', 'PRIV'),
+    paquete_id: await codeId(t.db, 'paquetes', 'PAQ4'),
+    medio_referencia_id: await codeId(t.db, 'medios_referencia', 'FB'),
+    device_id: t.deviceId,
+    created_at: '2026-10-05T12:00:00.000Z',
+    created_by: t.adminId,
+    updated_at: '2026-10-05T12:00:00.000Z',
+    updated_by: t.adminId,
+    ...overrides,
+  };
+  await t.db.run(
+    `INSERT INTO atenciones (${Object.keys(v).join(', ')}) VALUES (${Object.keys(v)
+      .map(() => '?')
+      .join(', ')})`,
+    Object.values(v),
+  );
+  for (const [code, estado] of Object.entries(estudios)) {
+    await t.db.run('INSERT INTO atencion_estudios (atencion_id, estudio_id, estado) VALUES (?, ?, ?)', [
+      id,
+      await codeId(t.db, 'estudios', code),
+      estado,
+    ]);
+  }
+  return id;
+}
