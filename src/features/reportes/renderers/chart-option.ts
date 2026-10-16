@@ -64,7 +64,7 @@ export function chartOption(spec: ChartSpec, opts: { animation?: boolean } = {})
         show: spec.type !== 'stacked' && spec.series.length === 1,
         position: horizontal ? 'right' : 'top',
       },
-      smooth: spec.type === 'line',
+      smooth: false,
     })),
   };
 }

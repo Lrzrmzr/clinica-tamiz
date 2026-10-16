@@ -53,6 +53,10 @@ export function createRouter() {
           path: 'reportes/:id',
           element: page(() => import('@/features/reportes/pages/ReportePage'), 'reportes.ver'),
         },
+        {
+          path: 'importar',
+          element: page(() => import('@/features/importacion/ImportarPage'), 'importacion.ejecutar'),
+        },
         { path: 'mas', element: page(() => import('./MasPage')) },
         { path: '*', element: <Navigate to="/" replace /> },
       ],
