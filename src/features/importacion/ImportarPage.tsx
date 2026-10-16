@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { DATOS_ATENCIONES, qk } from '@/app/query-keys';
 import { useServices } from '@/app/services-context';
+import { autoSnapshot } from '@/core/backup/backup.service';
 import { errorMessage } from '@/core/errors/app-error';
 import { formatDate } from '@/core/utils/dates';
 import { splitDoctorName } from '@/core/utils/normalize';
@@ -67,9 +68,14 @@ export default function ImportarPage() {
     }
   };
 
-  const ejecutar = useServiceMutation((ctx, a: Analisis) => importar(ctx, a, { existentes: modo }), {
-    invalidate: [...DATOS_ATENCIONES, qk.settings, qk.pediatras],
-  });
+  const ejecutar = useServiceMutation(
+    (ctx, a: Analisis) =>
+      importar(ctx, a, {
+        existentes: modo,
+        antes: async () => void (await autoSnapshot(ctx.db, `Antes de importar ${a.archivo}`)),
+      }),
+    { invalidate: [...DATOS_ATENCIONES, qk.settings, qk.pediatras] },
+  );
 
   return (
     <>
