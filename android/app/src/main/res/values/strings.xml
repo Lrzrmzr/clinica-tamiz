@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Clínica Tamiz</string>
+    <string name="title_activity_main">Clínica Tamiz</string>
+    <string name="package_name">mx.clinica.tamiz</string>
+    <string name="custom_url_scheme">mx.clinica.tamiz</string>
+</resources>
