@@ -9,6 +9,7 @@ import { Alert, Card, Page, PageHeader, Spinner } from '@/shared/ui/layout';
 import { errorMessage } from '@/core/errors/app-error';
 import { PeriodControls } from '../components/PeriodControls';
 import { initialPeriod, resolvePeriod, type PeriodMode } from '../components/period-state';
+import { ExportBar } from '../components/ExportBar';
 import { ReportView } from '../components/ReportView';
 import { getReport } from '../definitions';
 import type { ReportDefinition } from '../engine/registry';
@@ -54,7 +55,10 @@ function ReportScreen({ def, settings }: { def: ReportDefinition; settings: Reco
         ) : !doc.data ? (
           <Spinner />
         ) : (
-          <ReportView doc={doc.data} />
+          <>
+            <ExportBar doc={doc.data} />
+            <ReportView doc={doc.data} />
+          </>
         )}
       </Page>
     </>
