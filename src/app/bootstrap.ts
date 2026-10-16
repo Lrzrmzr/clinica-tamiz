@@ -11,6 +11,15 @@ export interface AppRuntime {
 
 /** Elige el adaptador según la plataforma (nativo con Capacitor o navegador). */
 async function openDatabase(): Promise<DatabaseAdapter> {
+  const { Capacitor } = await import('@capacitor/core');
+  if (Capacitor.isNativePlatform()) {
+    const [{ CapacitorAdapter }, { registerNativePlatform }] = await Promise.all([
+      import('@/core/db/capacitor-adapter'),
+      import('@/core/platform/native'),
+    ]);
+    registerNativePlatform();
+    return CapacitorAdapter.open();
+  }
   const { createWebDatabase } = await import('@/core/db/web-adapter');
   return createWebDatabase();
 }
