@@ -25,6 +25,22 @@ export function createRouter() {
       element: <AppLayout />,
       children: [
         { index: true, element: page(() => import('@/features/dashboard/DashboardPage')) },
+        {
+          path: 'nueva',
+          element: page(() => import('@/features/atenciones/pages/NuevaAtencionPage'), 'atenciones.crear'),
+        },
+        {
+          path: 'atenciones',
+          element: page(() => import('@/features/atenciones/pages/AtencionesPage'), 'atenciones.ver'),
+        },
+        {
+          path: 'atenciones/:id',
+          element: page(() => import('@/features/atenciones/pages/EditarAtencionPage'), 'atenciones.editar'),
+        },
+        {
+          path: 'pendientes',
+          element: page(() => import('@/features/pendientes/PendientesPage'), 'pendientes.ver'),
+        },
         { path: 'mas', element: page(() => import('./MasPage')) },
         { path: '*', element: <Navigate to="/" replace /> },
       ],
