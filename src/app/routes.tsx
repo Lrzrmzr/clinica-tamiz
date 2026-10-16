@@ -57,6 +57,62 @@ export function createRouter() {
           path: 'importar',
           element: page(() => import('@/features/importacion/ImportarPage'), 'importacion.ejecutar'),
         },
+        {
+          path: 'admin',
+          element: page(() => import('@/features/admin/AdminPage'), 'catalogos.ver'),
+        },
+        {
+          path: 'admin/catalogos',
+          element: page(() => import('@/features/admin/CatalogosSistemaPage'), 'catalogos.ver'),
+        },
+        {
+          path: 'admin/paquetes',
+          element: page(() => import('@/features/admin/PaquetesPage'), 'catalogos.ver'),
+        },
+        {
+          path: 'admin/estudios',
+          element: page(() => import('@/features/admin/EstudiosPage'), 'catalogos.ver'),
+        },
+        {
+          path: 'admin/medios',
+          element: page(() => import('@/features/admin/MediosPage'), 'catalogos.ver'),
+        },
+        {
+          path: 'admin/pediatras',
+          element: page(() => import('@/features/admin/PediatrasAdminPage'), 'catalogos.ver'),
+        },
+        {
+          path: 'admin/texto-libre',
+          element: page(() => import('@/features/admin/TextoLibrePage'), 'catalogos.ver'),
+        },
+        {
+          path: 'admin/alias',
+          element: page(() => import('@/features/admin/AliasPage'), 'catalogos.ver'),
+        },
+        {
+          path: 'admin/parametros',
+          element: page(() => import('@/features/admin/ParametrosPage'), 'parametros.editar'),
+        },
+        {
+          path: 'admin/formato',
+          element: page(() => import('@/features/admin/FormatoPage'), 'parametros.editar'),
+        },
+        {
+          path: 'admin/perfil',
+          element: page(() => import('@/features/admin/PerfilPage'), 'catalogos.ver'),
+        },
+        {
+          path: 'admin/datos',
+          element: page(() => import('@/features/admin/DatosPage'), 'respaldos.crear'),
+        },
+        {
+          path: 'admin/seguridad',
+          element: page(() => import('@/features/admin/SeguridadPage'), 'parametros.editar'),
+        },
+        {
+          path: 'admin/bitacora',
+          element: page(() => import('@/features/admin/BitacoraPage'), 'bitacora.ver'),
+        },
         { path: 'mas', element: page(() => import('./MasPage')) },
         { path: '*', element: <Navigate to="/" replace /> },
       ],
