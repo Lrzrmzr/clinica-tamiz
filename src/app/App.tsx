@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { RouterProvider } from 'react-router-dom';
 import { errorMessage } from '@/core/errors/app-error';
+import { AppLock } from '@/core/security/AppLock';
 import { AppProviders } from './AppProviders';
 import { bootstrap, type AppRuntime } from './bootstrap';
 import { createRouter } from './routes';
@@ -47,7 +48,9 @@ export function AppRoot({ runtime }: { runtime: AppRuntime }) {
   const router = useMemo(() => createRouter(), []);
   return (
     <AppProviders runtime={runtime}>
-      <RouterProvider router={router} />
+      <AppLock>
+        <RouterProvider router={router} />
+      </AppLock>
     </AppProviders>
   );
 }
