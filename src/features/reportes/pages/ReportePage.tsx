@@ -3,12 +3,13 @@ import { useState } from 'react';
 import { Navigate, useParams } from 'react-router-dom';
 import { qk } from '@/app/query-keys';
 import { useServices } from '@/app/services-context';
+import { formatDate, today } from '@/core/utils/dates';
 import { useSettings } from '@/features/catalogos/hooks';
 import { weekOptionsFrom } from '@/shared/components/period';
 import { Alert, Card, Page, PageHeader, Spinner } from '@/shared/ui/layout';
 import { errorMessage } from '@/core/errors/app-error';
 import { PeriodControls } from '../components/PeriodControls';
-import { initialPeriod, resolvePeriod, type PeriodMode } from '../components/period-state';
+import { initialPeriod, previousPeriod, resolvePeriod, type PeriodMode } from '../components/period-state';
 import { safeFileName } from '@/core/platform/file-output';
 import { ExportBar, type ExtraExport } from '../components/ExportBar';
 import type { ReportDocument } from '../engine/types';
@@ -19,7 +20,8 @@ import type { ReportDefinition } from '../engine/registry';
 const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
 function modesFor(def: ReportDefinition): PeriodMode[] {
-  if (def.periodo === 'mes') return ['mes'];
+  if (def.id === 'r2') return ['mes'];
+  if (def.periodo === 'ninguno') return ['mes'];
   if (def.periodo === 'semana') return ['semana', 'mes', 'rango'];
   return ['mes', 'semana', 'rango'];
 }
@@ -39,10 +41,21 @@ function ReportScreen({ def, settings }: { def: ReportDefinition; settings: Reco
   const modes = modesFor(def);
   const [period, setPeriod] = useState(() => initialPeriod(modes[0]!, weekOptions));
   const p = resolvePeriod(period, weekOptions);
+  const prev = def.periodo === 'comparativo' ? previousPeriod(period, weekOptions) : undefined;
+  const periodoLabel = def.periodo === 'ninguno' ? `Al ${formatDate(today())}` : p.label;
 
   const doc = useQuery({
-    queryKey: [...qk.reportes, def.id, p.desde, p.hasta],
-    queryFn: () => def.build({ db, weekOptions }, { desde: p.desde, hasta: p.hasta, periodoLabel: p.label }),
+    queryKey: [...qk.reportes, def.id, p.desde, p.hasta, prev?.desde],
+    queryFn: () =>
+      def.build(
+        { db, weekOptions },
+        {
+          desde: p.desde,
+          hasta: p.hasta,
+          periodoLabel,
+          comparar: prev && { desde: prev.desde, hasta: prev.hasta, periodoLabel: prev.label },
+        },
+      ),
   });
 
   const extras = (d: ReportDocument): ExtraExport[] => {
@@ -90,7 +103,11 @@ function ReportScreen({ def, settings }: { def: ReportDefinition; settings: Reco
 
   return (
     <>
-      <PageHeader back="/reportes" title={def.nombre} subtitle={p.label} />
+      <PageHeader
+        back="/reportes"
+        title={def.nombre}
+        subtitle={prev ? `${p.label} vs ${prev.label}` : periodoLabel}
+      />
       <Page>
         {def.periodo !== 'ninguno' && (
           <Card>
