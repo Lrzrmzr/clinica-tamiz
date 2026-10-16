@@ -2,3 +2,5 @@
 *.png binary
 *.jpg binary
 *.wasm binary
+*.bat text eol=crlf
+gradlew text eol=lf
