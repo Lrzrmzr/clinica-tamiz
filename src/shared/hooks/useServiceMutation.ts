@@ -11,7 +11,12 @@ import { useToast } from '@/shared/ui/toast-context';
  */
 export function useServiceMutation<TVars, TResult>(
   fn: (ctx: ServiceContext, vars: TVars) => Promise<TResult>,
-  opts: { invalidate?: readonly QueryKey[]; success?: string | ((r: TResult) => string) } = {},
+  opts: {
+    invalidate?: readonly QueryKey[];
+    success?: string | ((r: TResult) => string);
+    /** El componente muestra el error por su cuenta (sin toast). */
+    silent?: boolean;
+  } = {},
 ) {
   const ctx = useServices();
   const qc = useQueryClient();
@@ -23,6 +28,7 @@ export function useServiceMutation<TVars, TResult>(
       if (opts.success) toast.success(typeof opts.success === 'string' ? opts.success : opts.success(result));
     },
     onError: (err) => {
+      if (opts.silent) return;
       if (AppError.is(err, 'VALIDATION') && err.issues.length) return;
       if (AppError.is(err, 'CONFIRMATION_REQUIRED')) return;
       toast.error(errorMessage(err));
