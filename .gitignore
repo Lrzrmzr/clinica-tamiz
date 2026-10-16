@@ -1,0 +1,30 @@
+# Dependencias y builds
+node_modules/
+dist/
+dist-ssr/
+coverage/
+*.local
+
+# Capacitor / nativo
+android/app/build/
+android/.gradle/
+ios/App/Pods/
+ios/App/build/
+
+# Datos sensibles: los Excel originales contienen datos de salud de menores.
+# Nunca se versionan; las pruebas golden los leen desde disco si existen.
+*.xlsx
+*.xls
+*.csv
+*.sqlite
+*.db
+*.ctbk
+
+# Editor / SO
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*

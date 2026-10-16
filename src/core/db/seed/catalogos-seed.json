@@ -1,0 +1,1039 @@
+{
+  "_meta": {
+    "origen": "TABLA_MENSUAL_SEPTIEMBRE_2_1.xlsx + TABLA_MENSUAL_OCTUBRE_filtro_1.xlsx",
+    "registros_analizados": 293,
+    "generado": "2026-10-15",
+    "nota": "Estructura por clasificación (ver §2 del plan). aliases = valores tal como aparecen en Excel, comparados normalizados (mayúsculas, sin acentos ni espacios extra). Solo los usa el importador. Todos los catálogos son configurables por el administrador; 'proteccion' define las salvaguardas (§9.7).",
+    "version": 3
+  },
+  "clasificacion_campos": {
+    "dato_capturado": {
+      "FECHA": "fecha YYYY-MM-DD",
+      "FOLIO": "entero único, sugerido máx+1"
+    },
+    "lista_cerrada": {
+      "GENERO": "genero",
+      "EDAD": "rango_edad_paciente",
+      "MAMA": "rango_edad_padres",
+      "PAPA": "rango_edad_padres",
+      "ESCOLARIDAD": "escolaridad",
+      "ESCOLARDAD 2": "escolaridad",
+      "INSTITUCION": "institucion"
+    },
+    "catalogo_editable": {
+      "PAQUETE": "paquetes (combinaciones => IND + estudios)",
+      "REFERIDO": "medios_referencia",
+      "(CARDIO/AUDI/VISUAL/CADERA/META)": "estudios"
+    },
+    "maestro_dinamico": {
+      "PEDIATRA": "pediatras"
+    },
+    "texto_libre": {
+      "ZONA": "texto + autocompletado, máx 60",
+      "CONTACTO": "10 dígitos"
+    },
+    "derivado": {
+      "NUMERO": "ROW_NUMBER por mes",
+      "CONTEO": "estudios realizados en la visita",
+      "PENDIENTE": "estudios pendientes",
+      "FECHA DE CONT": "pendientes completados",
+      "META": "estudio metabólico incluido",
+      "CARDIO": "incluye CARDIO",
+      "AUDI": "incluye AUDI",
+      "VISUAL": "incluye VISUAL",
+      "CADERA": "incluye CADERA"
+    }
+  },
+  "catalogos_sistema": {
+    "genero": {
+      "nombre": "Género",
+      "proteccion": "alta",
+      "permite_agregar": false,
+      "items": [
+        {
+          "code": "M",
+          "label": "Masculino",
+          "aliases": [
+            "M"
+          ],
+          "export_label": "M"
+        },
+        {
+          "code": "F",
+          "label": "Femenino",
+          "aliases": [
+            "F"
+          ],
+          "export_label": "F"
+        }
+      ]
+    },
+    "rango_edad_paciente": {
+      "nombre": "Rango de edad del bebé",
+      "proteccion": "alta",
+      "permite_agregar": true,
+      "items": [
+        {
+          "code": "LT1M",
+          "label": "< 1 mes",
+          "aliases": [
+            "< 1 MES",
+            "<1 MES",
+            "< 1MES"
+          ],
+          "orden": 1,
+          "export_label": "< 1 MES"
+        },
+        {
+          "code": "1_3M",
+          "label": "1 a 3 meses",
+          "aliases": [
+            "1-3 MESES",
+            "1- 3 MESES"
+          ],
+          "orden": 2,
+          "export_label": "1-3 MESES"
+        },
+        {
+          "code": "3_6M",
+          "label": "3 a 6 meses",
+          "aliases": [
+            "3-6 MESES"
+          ],
+          "orden": 3,
+          "export_label": "3-6 MESES"
+        }
+      ]
+    },
+    "rango_edad_padres": {
+      "nombre": "Rango de edad de padres",
+      "proteccion": "alta",
+      "permite_agregar": true,
+      "items": [
+        {
+          "code": "LT18",
+          "label": "Menor de 18",
+          "aliases": [
+            "<18"
+          ],
+          "orden": 1,
+          "export_label": "<18"
+        },
+        {
+          "code": "19_25",
+          "label": "19 a 25",
+          "aliases": [
+            "19-25"
+          ],
+          "orden": 2,
+          "export_label": "19-25"
+        },
+        {
+          "code": "26_30",
+          "label": "26 a 30",
+          "aliases": [
+            "26-30"
+          ],
+          "orden": 3,
+          "export_label": "26-30"
+        },
+        {
+          "code": "GT30",
+          "label": "Mayor de 30",
+          "aliases": [
+            ">30"
+          ],
+          "orden": 4,
+          "export_label": ">30"
+        },
+        {
+          "code": "ND",
+          "label": "No proporcionado",
+          "aliases": [
+            "0",
+            ""
+          ],
+          "orden": 9,
+          "sistema": true,
+          "export_label": "0"
+        }
+      ]
+    },
+    "escolaridad": {
+      "nombre": "Escolaridad",
+      "proteccion": "alta",
+      "permite_agregar": true,
+      "items": [
+        {
+          "code": "PRIM",
+          "label": "Primaria",
+          "aliases": [
+            "PRIMARIA"
+          ],
+          "orden": 1,
+          "export_label": "PRIMARIA"
+        },
+        {
+          "code": "SEC",
+          "label": "Secundaria",
+          "aliases": [
+            "SECUNDARIA"
+          ],
+          "orden": 2,
+          "export_label": "SECUNDARIA"
+        },
+        {
+          "code": "PREP",
+          "label": "Preparatoria",
+          "aliases": [
+            "PREPARATORIA"
+          ],
+          "orden": 3,
+          "export_label": "PREPARATORIA"
+        },
+        {
+          "code": "TEC",
+          "label": "Técnico",
+          "aliases": [
+            "TECNICO"
+          ],
+          "orden": 4,
+          "export_label": "TECNICO"
+        },
+        {
+          "code": "LIC",
+          "label": "Licenciatura",
+          "aliases": [
+            "LICENCIATURA"
+          ],
+          "orden": 5,
+          "export_label": "LICENCIATURA"
+        },
+        {
+          "code": "MAE",
+          "label": "Maestría",
+          "aliases": [
+            "MAESTRIA"
+          ],
+          "orden": 6,
+          "export_label": "MAESTRIA"
+        },
+        {
+          "code": "POS",
+          "label": "Posgrado (sin especificar)",
+          "aliases": [
+            "POSGRADO"
+          ],
+          "orden": 7,
+          "soloHistorico": true,
+          "export_label": "POSGRADO"
+        },
+        {
+          "code": "DOC",
+          "label": "Doctorado",
+          "aliases": [
+            "DOCTORADO"
+          ],
+          "orden": 8,
+          "export_label": "DOCTORADO"
+        },
+        {
+          "code": "ND",
+          "label": "No proporcionado",
+          "aliases": [
+            "0",
+            ""
+          ],
+          "orden": 9,
+          "sistema": true,
+          "export_label": "0"
+        }
+      ]
+    },
+    "institucion": {
+      "nombre": "Institución",
+      "proteccion": "alta",
+      "permite_agregar": true,
+      "items": [
+        {
+          "code": "PUB",
+          "label": "Público",
+          "aliases": [
+            "PUBLICO",
+            "PUB"
+          ],
+          "export_label": "PUBLICO"
+        },
+        {
+          "code": "PRIV",
+          "label": "Privado",
+          "aliases": [
+            "PRIVADO",
+            "PRIV"
+          ],
+          "export_label": "PRIVADO"
+        }
+      ]
+    }
+  },
+  "catalogos_editables": {
+    "paquetes": [
+      {
+        "code": "PAQ2",
+        "label": "Paquete 2",
+        "aliases": [
+          "PAQUETE 2"
+        ],
+        "estudios": [
+          "VISUAL",
+          "CADERA"
+        ]
+      },
+      {
+        "code": "PAQ4",
+        "label": "Paquete 4",
+        "aliases": [
+          "PAQUETE 4"
+        ],
+        "estudios": [
+          "CARDIO",
+          "AUDI",
+          "VISUAL",
+          "CADERA"
+        ]
+      },
+      {
+        "code": "PAQ4MA",
+        "label": "Paquete 4 + Metabólico ampliado",
+        "aliases": [
+          "PAQUETE 4 + MA",
+          "PAQ 4 + MA",
+          "PAQUETE 4 +MA",
+          "PAQUETE 4 MA"
+        ],
+        "estudios": [
+          "CARDIO",
+          "AUDI",
+          "VISUAL",
+          "CADERA",
+          "MA"
+        ]
+      },
+      {
+        "code": "PAQ5",
+        "label": "Paquete 5",
+        "aliases": [
+          "PAQUETE 5"
+        ],
+        "estudios": [
+          "CARDIO",
+          "AUDI",
+          "VISUAL",
+          "CADERA",
+          "MB"
+        ]
+      },
+      {
+        "code": "PREM",
+        "label": "Paquete prematuro",
+        "aliases": [
+          "PAQUETE PREMATURO"
+        ],
+        "estudios": [
+          "CARDIO",
+          "AUDI",
+          "CADERA"
+        ],
+        "revisar": "1 de 18 registros trae VISUAL en lugar de CADERA; confirmar composición"
+      },
+      {
+        "code": "IND",
+        "label": "Estudios individuales / combinación",
+        "aliases": [
+          "TAMIZ DE CADERA",
+          "TAMIZ CADERA",
+          "TAMIZ AUDITIVO",
+          "TAMIZ VISUAL",
+          "TAMIZ CARDIOLOGICO",
+          "T AUDITIVO + T CADERA",
+          "TAMIZ AUDITIVO + T CADERA",
+          "TAMIZ AUDITIVO + CADERA",
+          "TAMIZ AUDITIVO + T VISUAL",
+          "TAMIZ AUDITIVO + VISUAL",
+          "T AUDITIVO + VISUAL",
+          "TAMIZ AUDITIVO Y VISUAL",
+          "T CARDIO + CADERA",
+          "T CARDIOLOGICO T CADERA",
+          "METABOLICO BASICO",
+          "METABOLICO AMPLIADO",
+          "METABOLICO AMPLIADO PLUS",
+          "METABOLICO AMPLIADO + AUDITIVO",
+          "AUDITIVO + MA"
+        ],
+        "estudios": [],
+        "seleccion_libre": true,
+        "nota": "La etiqueta se genera de los estudios elegidos, p. ej. 'TAMIZ AUDITIVO + CADERA'"
+      }
+    ],
+    "estudios": [
+      {
+        "code": "CARDIO",
+        "label": "Tamiz cardiológico",
+        "aliases": [
+          "CARDIO"
+        ],
+        "columna_excel": "CARDIO"
+      },
+      {
+        "code": "AUDI",
+        "label": "Tamiz auditivo",
+        "aliases": [
+          "AUDI"
+        ],
+        "columna_excel": "AUDI"
+      },
+      {
+        "code": "VISUAL",
+        "label": "Tamiz visual",
+        "aliases": [
+          "VISUAL"
+        ],
+        "columna_excel": "VISUAL"
+      },
+      {
+        "code": "CADERA",
+        "label": "Tamiz de cadera",
+        "aliases": [
+          "CADERA"
+        ],
+        "columna_excel": "CADERA"
+      },
+      {
+        "code": "MB",
+        "label": "Tamiz metabólico básico",
+        "aliases": [
+          "MB"
+        ],
+        "columna_excel": "META",
+        "grupo": "METABOLICO"
+      },
+      {
+        "code": "MA",
+        "label": "Tamiz metabólico ampliado",
+        "aliases": [
+          "MA"
+        ],
+        "columna_excel": "META",
+        "grupo": "METABOLICO"
+      },
+      {
+        "code": "MAP",
+        "label": "Tamiz metabólico ampliado plus",
+        "aliases": [
+          "MAP"
+        ],
+        "columna_excel": "META",
+        "grupo": "METABOLICO"
+      }
+    ],
+    "medios_referencia": [
+      {
+        "code": "PED",
+        "label": "Pediatra",
+        "aliases": [
+          "PEDIATRA"
+        ],
+        "requiere_pediatra": true
+      },
+      {
+        "code": "FB",
+        "label": "Facebook",
+        "aliases": [
+          "FACEBOOK"
+        ]
+      },
+      {
+        "code": "IG",
+        "label": "Instagram",
+        "aliases": [
+          "INSTAGRAM"
+        ]
+      },
+      {
+        "code": "WA",
+        "label": "WhatsApp",
+        "aliases": [
+          "WHATSAPP"
+        ]
+      },
+      {
+        "code": "GOO",
+        "label": "Google",
+        "aliases": [
+          "GOOGLE"
+        ]
+      },
+      {
+        "code": "IA",
+        "label": "ChatGPT / asistente IA",
+        "aliases": [
+          "CHAT GPT"
+        ]
+      },
+      {
+        "code": "FAM",
+        "label": "Familiar / conocido",
+        "aliases": [
+          "FAMILIAR"
+        ]
+      },
+      {
+        "code": "LONA",
+        "label": "Lona",
+        "aliases": [
+          "LONA",
+          "LONAS"
+        ]
+      },
+      {
+        "code": "FOLL",
+        "label": "Folleto",
+        "aliases": [
+          "FOLLETO"
+        ]
+      },
+      {
+        "code": "OTRO",
+        "label": "Otro",
+        "aliases": []
+      }
+    ]
+  },
+  "maestro_dinamico": {
+    "pediatras": [
+      {
+        "id": "PED001",
+        "titulo": "Dra",
+        "nombre": "Rosalinda Esmeralda",
+        "aliases": []
+      },
+      {
+        "id": "PED002",
+        "titulo": "Dr",
+        "nombre": "Gonzalo Barrera",
+        "aliases": []
+      },
+      {
+        "id": "PED003",
+        "titulo": "Dra",
+        "nombre": "Brenda Olivas",
+        "aliases": [
+          "DR BRENDA OLIVAS"
+        ]
+      },
+      {
+        "id": "PED004",
+        "titulo": "Dr",
+        "nombre": "Rogelio",
+        "aliases": []
+      },
+      {
+        "id": "PED005",
+        "titulo": "Dr",
+        "nombre": "Leonel Escobedo Valdivia",
+        "aliases": [
+          "DR LEONEL ESCOBEDO"
+        ],
+        "revisar": "variante sin segundo apellido"
+      },
+      {
+        "id": "PED006",
+        "titulo": "Dr",
+        "nombre": "Gerardo Montiel",
+        "aliases": []
+      },
+      {
+        "id": "PED007",
+        "titulo": "Dr",
+        "nombre": "Rigoberto",
+        "aliases": [
+          "DR RIGOVERTO"
+        ],
+        "revisar": "RIGOVERTO/RIGOBERTO: confirmar ortografía"
+      },
+      {
+        "id": "PED008",
+        "titulo": "Dr",
+        "nombre": "Sergio Octavio Medrano",
+        "aliases": [
+          "DR SERGIO MEDRANO",
+          "DR SERGIO  MEDRANO",
+          "DR SERGIO OCTAVIO",
+          "DR MEDRANO"
+        ],
+        "revisar": "4 variantes unificadas"
+      },
+      {
+        "id": "PED009",
+        "titulo": "Dr",
+        "nombre": "Sergio Fausto",
+        "aliases": []
+      },
+      {
+        "id": "PED010",
+        "titulo": "Dra",
+        "nombre": "Graciela",
+        "aliases": []
+      },
+      {
+        "id": "PED011",
+        "titulo": "Dra",
+        "nombre": "Ximena Navarrete",
+        "aliases": [
+          "DR XIMENA NAVARRETE"
+        ]
+      },
+      {
+        "id": "PED012",
+        "titulo": "Dr",
+        "nombre": "Bruno Elías",
+        "aliases": []
+      },
+      {
+        "id": "PED013",
+        "titulo": "Dra",
+        "nombre": "Nadia Robledo",
+        "aliases": []
+      },
+      {
+        "id": "PED014",
+        "titulo": "Dr",
+        "nombre": "Fabián de la Torre",
+        "aliases": []
+      },
+      {
+        "id": "PED015",
+        "titulo": "Dra",
+        "nombre": "Gabriela Ornelas",
+        "aliases": [
+          "DR GABRIELA ORNELAS",
+          "DRA ORNELAS"
+        ],
+        "revisar": "'DRA ORNELAS' asumido como la misma persona"
+      },
+      {
+        "id": "PED016",
+        "titulo": "Dra",
+        "nombre": "Marisol Violeta",
+        "aliases": []
+      },
+      {
+        "id": "PED017",
+        "titulo": "Dr",
+        "nombre": "Humberto Cervantes",
+        "aliases": []
+      },
+      {
+        "id": "PED018",
+        "titulo": "Dra",
+        "nombre": "Remedios",
+        "aliases": []
+      },
+      {
+        "id": "PED019",
+        "titulo": "Dr",
+        "nombre": "Mauricio Iván Pacheco",
+        "aliases": []
+      },
+      {
+        "id": "PED020",
+        "titulo": "Dr",
+        "nombre": "Mauricio Galindo",
+        "aliases": []
+      },
+      {
+        "id": "PED021",
+        "titulo": "Dra",
+        "nombre": "Mireya Cárdenas",
+        "aliases": [
+          "DRA MIREIA CARDENAS"
+        ],
+        "revisar": "MIREIA/MIREYA: confirmar"
+      },
+      {
+        "id": "PED022",
+        "titulo": "Dra",
+        "nombre": "Itzel Rivas",
+        "aliases": []
+      },
+      {
+        "id": "PED023",
+        "titulo": "Dr",
+        "nombre": "Ulisis Zamarripa",
+        "aliases": [],
+        "revisar": "¿'Ulises'? confirmar"
+      },
+      {
+        "id": "PED024",
+        "titulo": "Dr",
+        "nombre": "Bustamante",
+        "aliases": []
+      },
+      {
+        "id": "PED025",
+        "titulo": "Dr",
+        "nombre": "Kevin",
+        "aliases": []
+      },
+      {
+        "id": "PED026",
+        "titulo": "Dr",
+        "nombre": "Ramón Ángel",
+        "aliases": []
+      },
+      {
+        "id": "PED027",
+        "titulo": "Dra",
+        "nombre": "Leonor",
+        "aliases": []
+      },
+      {
+        "id": "PED028",
+        "titulo": "Dr",
+        "nombre": "Raúl Valdivia",
+        "aliases": []
+      },
+      {
+        "id": "PED029",
+        "titulo": "Dra",
+        "nombre": "Paola Yaretzi",
+        "aliases": []
+      },
+      {
+        "id": "PED030",
+        "titulo": "Dra",
+        "nombre": "Adriana Ochoa",
+        "aliases": [
+          "DRA ADRIANA"
+        ],
+        "revisar": "'DRA ADRIANA' asumida como la misma persona"
+      },
+      {
+        "id": "PED031",
+        "titulo": "Dra",
+        "nombre": "Nora Solano",
+        "aliases": []
+      },
+      {
+        "id": "PED032",
+        "titulo": "Dra",
+        "nombre": "Consuelo Mendoza",
+        "aliases": []
+      },
+      {
+        "id": "PED033",
+        "titulo": "Dra",
+        "nombre": "Arcelia Ponce",
+        "aliases": []
+      },
+      {
+        "id": "PED034",
+        "titulo": "Dr",
+        "nombre": "Rubén Rogelio",
+        "aliases": []
+      },
+      {
+        "id": "PED035",
+        "titulo": "Dra",
+        "nombre": "Ana del Rocío",
+        "aliases": []
+      },
+      {
+        "id": "PED036",
+        "titulo": "Dra",
+        "nombre": "Lorena Leticia",
+        "aliases": [],
+        "revisar": "¿misma que Lorena Lara? confirmar"
+      },
+      {
+        "id": "PED037",
+        "titulo": "Dra",
+        "nombre": "Lorena Lara",
+        "aliases": []
+      },
+      {
+        "id": "PED038",
+        "titulo": "Dra",
+        "nombre": "Elena",
+        "aliases": []
+      },
+      {
+        "id": "PED039",
+        "titulo": "Dr",
+        "nombre": "Altamirano",
+        "aliases": []
+      },
+      {
+        "id": "PED040",
+        "titulo": "Dra",
+        "nombre": "Daniela Cárdenas",
+        "aliases": []
+      },
+      {
+        "id": "PED041",
+        "titulo": "Dra",
+        "nombre": "Anahí",
+        "aliases": []
+      },
+      {
+        "id": "PED042",
+        "titulo": "Dra",
+        "nombre": "Silvia Vega",
+        "aliases": []
+      },
+      {
+        "id": "PED043",
+        "titulo": "Dra",
+        "nombre": "Leticia Robledo",
+        "aliases": [
+          "DR LETICIA ROBLEDO",
+          "LETICIA ROBLEDO"
+        ]
+      },
+      {
+        "id": "PED044",
+        "titulo": "Dra",
+        "nombre": "Leticia Navarrete",
+        "aliases": []
+      },
+      {
+        "id": "PED045",
+        "titulo": "Dra",
+        "nombre": "Leticia Lara",
+        "aliases": [
+          "LETICIA LARA"
+        ],
+        "revisar": "¿misma que Lorena Lara o Lorena Leticia? confirmar"
+      },
+      {
+        "id": "PED046",
+        "titulo": "Dra",
+        "nombre": "Leticia Rangel",
+        "aliases": []
+      },
+      {
+        "id": "PED047",
+        "titulo": "Dr",
+        "nombre": "Alfredo Ibáñez",
+        "aliases": []
+      },
+      {
+        "id": "PED048",
+        "titulo": "Dra",
+        "nombre": "Yesenia",
+        "aliases": []
+      },
+      {
+        "id": "PED049",
+        "titulo": "Dra",
+        "nombre": "Abril",
+        "aliases": []
+      },
+      {
+        "id": "PED050",
+        "titulo": "Dra",
+        "nombre": "Dalia",
+        "aliases": []
+      },
+      {
+        "id": "PED051",
+        "titulo": "Dra",
+        "nombre": "Mónica Arellano",
+        "aliases": []
+      },
+      {
+        "id": "PED052",
+        "titulo": "Dra",
+        "nombre": "Mónica Estefanía",
+        "aliases": []
+      },
+      {
+        "id": "PED053",
+        "titulo": "Dra",
+        "nombre": "Araceli Villarreal",
+        "aliases": []
+      },
+      {
+        "id": "PED054",
+        "titulo": "Dra",
+        "nombre": "Karina Valdivia",
+        "aliases": []
+      },
+      {
+        "id": "PED055",
+        "titulo": "Dra",
+        "nombre": "Lucía",
+        "aliases": []
+      },
+      {
+        "id": "PED056",
+        "titulo": "Dr",
+        "nombre": "Efraín Tomás",
+        "aliases": []
+      },
+      {
+        "id": "PED057",
+        "titulo": "Dra",
+        "nombre": "Beatriz Salgado",
+        "aliases": [
+          "DRA BEATRIZ"
+        ],
+        "revisar": "'DRA BEATRIZ' asumida como la misma persona"
+      },
+      {
+        "id": "PED058",
+        "titulo": "Dra",
+        "nombre": "Jazmín Cárdenas",
+        "aliases": [
+          "DRA JAZMIN  CARDENAS"
+        ]
+      },
+      {
+        "id": "PED059",
+        "titulo": "Dra",
+        "nombre": "Karen Lozano",
+        "aliases": []
+      },
+      {
+        "id": "PED060",
+        "titulo": "Dra",
+        "nombre": "Zulema Ríos",
+        "aliases": []
+      },
+      {
+        "id": "PED061",
+        "titulo": "Dra",
+        "nombre": "Nelly",
+        "aliases": []
+      }
+    ],
+    "pediatra_valores_especiales": [
+      {
+        "code": "NR",
+        "label": "No recuerda",
+        "aliases": [
+          "NO RECUERDA"
+        ]
+      },
+      {
+        "code": "CLIN",
+        "label": "Referido por clínica u hospital",
+        "aliases": [
+          "CLINICA"
+        ]
+      },
+      {
+        "code": "ERR",
+        "label": "Dato inválido (descartar)",
+        "aliases": [
+          "D"
+        ]
+      }
+    ]
+  },
+  "texto_libre_valores_observados": {
+    "zona": [
+      "NEZA",
+      "TLAHUAC"
+    ]
+  },
+  "identidad_seed": {
+    "usuarios": [
+      {
+        "code": "ADMIN_LOCAL",
+        "nombre": "Administrador",
+        "es_sistema": true
+      }
+    ],
+    "roles": [
+      {
+        "code": "ADMIN",
+        "nombre": "Administrador",
+        "es_sistema": true,
+        "permisos": "*"
+      }
+    ],
+    "roles_futuros_sugeridos": [
+      {
+        "code": "CAPTURA",
+        "nombre": "Captura",
+        "permisos": [
+          "atenciones.ver",
+          "atenciones.crear",
+          "atenciones.editar",
+          "pendientes.ver",
+          "pendientes.completar",
+          "pediatras.alta_rapida",
+          "catalogos.ver",
+          "reportes.ver"
+        ]
+      },
+      {
+        "code": "CONSULTA",
+        "nombre": "Consulta",
+        "permisos": [
+          "atenciones.ver",
+          "pendientes.ver",
+          "reportes.ver",
+          "reportes.exportar",
+          "catalogos.ver"
+        ]
+      }
+    ],
+    "permisos": {
+      "atenciones": [
+        "atenciones.ver",
+        "atenciones.crear",
+        "atenciones.editar",
+        "atenciones.eliminar",
+        "atenciones.editar_cerrada"
+      ],
+      "pendientes": [
+        "pendientes.ver",
+        "pendientes.completar"
+      ],
+      "reportes": [
+        "reportes.ver",
+        "reportes.exportar",
+        "reportes.constructor"
+      ],
+      "catalogos": [
+        "catalogos.ver",
+        "catalogos.editar",
+        "catalogos.editar_protegidos",
+        "pediatras.alta_rapida",
+        "pediatras.fusionar"
+      ],
+      "datos": [
+        "importacion.ejecutar",
+        "respaldos.crear",
+        "respaldos.restaurar",
+        "datos.purgar"
+      ],
+      "administracion": [
+        "parametros.editar",
+        "bitacora.ver",
+        "usuarios.administrar"
+      ]
+    }
+  },
+  "parametros_default": {
+    "semana.inicio": "6",
+    "semana.unir_final_corta": "0",
+    "folio.siguiente": "3359",
+    "validacion.dias_antiguedad": "7",
+    "validacion.salto_folio": "1",
+    "pendientes.sugerir_menor_1_mes": "1",
+    "respaldo.recordatorio_dias": "7"
+  }
+}
