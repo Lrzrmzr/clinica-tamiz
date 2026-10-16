@@ -10,7 +10,10 @@ export interface MigrationResult {
  * Aplica en orden las migraciones pendientes, cada una en su propia
  * transacción. Falla si las versiones no son únicas.
  */
-export async function migrate(db: DatabaseAdapter, migrations: readonly Migration[]): Promise<MigrationResult> {
+export async function migrate(
+  db: DatabaseAdapter,
+  migrations: readonly Migration[],
+): Promise<MigrationResult> {
   const sorted = [...migrations].sort((a, b) => a.version - b.version);
   sorted.forEach((m, i) => {
     if (i > 0 && m.version === sorted[i - 1]!.version) {

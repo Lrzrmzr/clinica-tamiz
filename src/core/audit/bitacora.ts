@@ -41,7 +41,10 @@ type Plain = Record<string, unknown>;
  * Devuelve solo los campos que cambiaron entre `antes` y `despues`, para no
  * duplicar registros completos en la bitácora (§9.5).
  */
-export function diffFields(antes: Plain | null, despues: Plain | null): { antes: Plain | null; despues: Plain | null } {
+export function diffFields(
+  antes: Plain | null,
+  despues: Plain | null,
+): { antes: Plain | null; despues: Plain | null } {
   if (!antes || !despues) return { antes, despues };
   const a: Plain = {};
   const d: Plain = {};

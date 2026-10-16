@@ -34,7 +34,9 @@ export class UsuariosRepository {
   }
 
   async deviceId(): Promise<string> {
-    const row = await this.db.get<{ value: string }>("SELECT value FROM app_settings WHERE key = 'device.id'");
+    const row = await this.db.get<{ value: string }>(
+      "SELECT value FROM app_settings WHERE key = 'device.id'",
+    );
     if (!row) throw new Error('No hay device.id configurado');
     return row.value;
   }

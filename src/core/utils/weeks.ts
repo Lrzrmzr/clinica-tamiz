@@ -30,7 +30,12 @@ export function weeksOfMonth(year: number, month: number, opts: WeekOptions = {}
   for (let d = 1; d <= last; d++) {
     const dow = new Date(year, month - 1, d).getDay();
     if (dow === weekEnd || d === last) {
-      weeks.push({ month: key, index: weeks.length + 1, from: isoDate(year, month, from), to: isoDate(year, month, d) });
+      weeks.push({
+        month: key,
+        index: weeks.length + 1,
+        from: isoDate(year, month, from),
+        to: isoDate(year, month, d),
+      });
       from = d + 1;
     }
   }

@@ -1,5 +1,13 @@
 import { weekLabel, weekOf, weeksOfMonth } from './weeks';
-import { addDays, addMonths, diffDays, formatMonth, formatRange, isValidIsoDate, lastDayOfMonth } from './dates';
+import {
+  addDays,
+  addMonths,
+  diffDays,
+  formatMonth,
+  formatRange,
+  isValidIsoDate,
+  lastDayOfMonth,
+} from './dates';
 
 const ranges = (y: number, m: number, opts?: Parameters<typeof weeksOfMonth>[2]) =>
   weeksOfMonth(y, m, opts).map((w) => [w.from.slice(8), w.to.slice(8)]);
