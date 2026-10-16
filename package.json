@@ -1,7 +1,7 @@
 {
   "name": "clinica-tamiz",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "App local (sin servicios externos) para el registro de atenciones de tamiz neonatal",
   "type": "module",
   "engines": {
