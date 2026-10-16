@@ -41,6 +41,14 @@ export function createRouter() {
           path: 'pendientes',
           element: page(() => import('@/features/pendientes/PendientesPage'), 'pendientes.ver'),
         },
+        {
+          path: 'reportes',
+          element: page(() => import('@/features/reportes/pages/ReportesPage'), 'reportes.ver'),
+        },
+        {
+          path: 'reportes/:id',
+          element: page(() => import('@/features/reportes/pages/ReportePage'), 'reportes.ver'),
+        },
         { path: 'mas', element: page(() => import('./MasPage')) },
         { path: '*', element: <Navigate to="/" replace /> },
       ],
