@@ -5,6 +5,7 @@ import { errorMessage } from '@/core/errors/app-error';
 import { fileOutput, safeFileName, type OutputFile } from '@/core/platform/file-output';
 import { clock } from '@/core/utils/clock';
 import { useSettings } from '@/features/catalogos/hooks';
+import { useSaveFile } from '@/shared/hooks/useSaveFile';
 import { Button } from '@/shared/ui/Button';
 import { useToast } from '@/shared/ui/toast-context';
 import type { ReportDocument } from '../engine/types';
@@ -21,6 +22,7 @@ export function ExportBar({ doc, extras = [] }: { doc: ReportDocument; extras?: 
   const actor = useActor();
   const settings = useSettings();
   const toast = useToast();
+  const saveFile = useSaveFile();
   const [busy, setBusy] = useState<Action | null>(null);
   const out = fileOutput.get();
   const base = `${doc.title} ${doc.subtitle}`;
@@ -56,7 +58,7 @@ export function ExportBar({ doc, extras = [] }: { doc: ReportDocument; extras?: 
           size="sm"
           icon="file"
           loading={busy === 'pdf'}
-          onClick={() => run('pdf', async () => out.save(await pdf()))}
+          onClick={() => run('pdf', async () => void (await saveFile(pdf)))}
         >
           PDF
         </Button>
@@ -87,7 +89,7 @@ export function ExportBar({ doc, extras = [] }: { doc: ReportDocument; extras?: 
             variant="secondary"
             icon="download"
             loading={busy === x.label}
-            onClick={() => run(x.label, async () => out.save(await x.build()))}
+            onClick={() => run(x.label, async () => void (await saveFile(x.build)))}
           >
             {x.label}
           </Button>

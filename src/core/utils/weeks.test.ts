@@ -4,6 +4,7 @@ import {
   addMonths,
   diffDays,
   formatMonth,
+  formatMonthShort,
   formatRange,
   isValidIsoDate,
   lastDayOfMonth,
@@ -79,6 +80,7 @@ describe('dates', () => {
     expect(addMonths('2026-01', -1)).toBe('2025-12');
     expect(lastDayOfMonth('2028-02')).toBe('2028-02-29');
     expect(formatMonth('2026-10')).toBe('Octubre 2026');
+    expect(formatMonthShort('2026-10')).toBe('Oct-26');
     expect(formatRange('2026-09-28', '2026-10-02')).toBe('28 sep al 2 oct 2026');
     expect(isValidIsoDate('2026-02-30')).toBe(false);
     expect(isValidIsoDate('2026-02-28')).toBe(true);

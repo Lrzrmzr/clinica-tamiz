@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { qk } from '@/app/query-keys';
-import { useActor } from '@/core/auth/session-context';
+import { useActor, useRenameActor } from '@/core/auth/session-context';
 import { useServiceMutation } from '@/shared/hooks/useServiceMutation';
 import { Button } from '@/shared/ui/Button';
 import { Field, TextInput } from '@/shared/ui/form';
@@ -10,11 +10,15 @@ import { renombrarPerfil } from './admin.service';
 /** Perfil (§9.6): nombre del administrador que aparece en "Generado por". */
 export default function PerfilPage() {
   const actor = useActor();
+  const rename = useRenameActor();
   const [nombre, setNombre] = useState(actor.nombre);
-  const save = useServiceMutation((ctx) => renombrarPerfil(ctx, nombre), {
-    invalidate: [qk.bitacora],
-    success: 'Nombre guardado; se aplicará al reiniciar la app',
-  });
+  const save = useServiceMutation(
+    async (ctx) => {
+      await renombrarPerfil(ctx, nombre);
+      rename(nombre.trim());
+    },
+    { invalidate: [qk.bitacora], success: 'Nombre guardado' },
+  );
   return (
     <>
       <PageHeader back="/admin" title="Perfil" />
