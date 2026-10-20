@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { RouterProvider } from 'react-router-dom';
 import { errorMessage } from '@/core/errors/app-error';
 import { AppLock } from '@/core/security/AppLock';
+import { Bienvenida } from '@/features/admin/Bienvenida';
 import { AppProviders } from './AppProviders';
 import { bootstrap, type AppRuntime } from './bootstrap';
 import { createRouter } from './routes';
@@ -49,7 +50,9 @@ export function AppRoot({ runtime }: { runtime: AppRuntime }) {
   return (
     <AppProviders runtime={runtime}>
       <AppLock>
-        <RouterProvider router={router} />
+        <Bienvenida>
+          <RouterProvider router={router} />
+        </Bienvenida>
       </AppLock>
     </AppProviders>
   );

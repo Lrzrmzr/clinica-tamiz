@@ -24,6 +24,9 @@ export function assertCan(actor: Actor, permission: Permission): void {
 }
 
 /** Actor con todos los permisos (pruebas y herramientas). */
-export function fullActor(id: string, deviceId: string, nombre = 'Administrador'): Actor {
+/** Nombre con el que se crea el administrador; mientras no cambie se pide el nombre real. */
+export const DEFAULT_ADMIN_NAME = 'Administrador';
+
+export function fullActor(id: string, deviceId: string, nombre = DEFAULT_ADMIN_NAME): Actor {
   return { id, nombre, deviceId, permisos: new Set(ALL_PERMISSIONS) };
 }

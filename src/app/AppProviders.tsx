@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { useState, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { SessionProvider } from '@/core/auth/session';
+import { RenameActorContext } from '@/core/auth/session-context';
 import { ToastProvider } from '@/shared/ui/Toast';
 import type { AppRuntime } from './bootstrap';
 import { ServicesContext } from './services-context';
@@ -16,11 +17,17 @@ export function AppProviders({ runtime, children }: { runtime: AppRuntime; child
         },
       }),
   );
+  // El nombre del actor puede cambiar en la sesión (bienvenida, Perfil) sin reiniciar la app.
+  const [actor, setActor] = useState(runtime.actor);
+  const services = useMemo(() => ({ ...runtime, actor }), [runtime, actor]);
+  const rename = useMemo(() => (nombre: string) => setActor((a) => ({ ...a, nombre })), []);
   return (
     <QueryClientProvider client={queryClient}>
-      <ServicesContext.Provider value={runtime}>
-        <SessionProvider actor={runtime.actor}>
-          <ToastProvider>{children}</ToastProvider>
+      <ServicesContext.Provider value={services}>
+        <SessionProvider actor={actor}>
+          <RenameActorContext.Provider value={rename}>
+            <ToastProvider>{children}</ToastProvider>
+          </RenameActorContext.Provider>
         </SessionProvider>
       </ServicesContext.Provider>
     </QueryClientProvider>
