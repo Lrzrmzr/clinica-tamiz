@@ -48,7 +48,7 @@ UI (React)  →  hooks (react-query)  →  servicios (reglas, permisos, bitácor
 
 - 160 pruebas automáticas (unitarias, de integración con SQLite en memoria, de UI con Testing Library y golden con los Excel reales).
 - Recorrido de punta a punta en Edge headless: arranque, captura, importación de los dos Excel reales, reportes y las pantallas de administración.
-- **Pendiente:** compilar e instalar el APK en un dispositivo (Fase 0/11). El proyecto `android/` está generado y configurado, pero la compilación no se completó en el equipo de desarrollo por falta de espacio en disco.
+- APK de depuración compilado desde la línea de comandos (sin Android Studio; ver README). **Pendiente:** instalarlo y probarlo en un dispositivo (SQLCipher, compartir, imprimir y `FLAG_SECURE`).
 
 ## Pendiente y fuera de alcance de esta versión
 

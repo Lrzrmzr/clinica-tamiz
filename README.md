@@ -37,9 +37,25 @@ npm run build        # dist/
 ```bash
 npm run android:sync   # build web + cap sync
 npm run android:open   # abre Android Studio
-# o desde la terminal, con JAVA_HOME apuntando al JDK 21 de Android Studio:
-cd android && ./gradlew assembleDebug
 ```
+
+#### Compilar sin Android Studio
+
+Solo hacen falta un JDK 21 y el Android SDK (command-line tools, platform-tools, build-tools). Gradle se descarga solo con el wrapper.
+
+1. `android/local.properties` (no se versiona) con la ruta del SDK. Usa `/`: en `.properties` la `\` es carácter de escape.
+   ```properties
+   sdk.dir=C\:/Users/<usuario>/AppData/Local/Android/Sdk
+   ```
+2. Compilar:
+   ```bash
+   npm run android:sync
+   cd android
+   JAVA_HOME="C:\ruta\al\jdk-21" ./gradlew assembleDebug
+   ```
+3. El APK queda en `android/app/build/outputs/apk/debug/app-debug.apk`. Para instalarlo en un teléfono conectado por USB: `adb install -r` con esa ruta.
+
+La primera compilación descarga unos 1.5 GB (Gradle y dependencias en `~/.gradle`).
 
 ## Datos sensibles y pruebas golden
 
