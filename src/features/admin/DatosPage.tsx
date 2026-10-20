@@ -14,8 +14,8 @@ import { exportarConfiguracion, importarConfiguracion } from '@/core/backup/conf
 import { snapshots } from '@/core/backup/snapshots';
 import { Can } from '@/core/auth/session';
 import { errorMessage } from '@/core/errors/app-error';
-import { fileOutput } from '@/core/platform/file-output';
 import { formatDateTime, today } from '@/core/utils/dates';
+import { useSaveFile } from '@/shared/hooks/useSaveFile';
 import { useServiceMutation } from '@/shared/hooks/useServiceMutation';
 import { Button } from '@/shared/ui/Button';
 import { ConfirmDialog, Dialog } from '@/shared/ui/Dialog';
@@ -30,6 +30,7 @@ export default function DatosPage() {
   const { db } = useServices();
   const navigate = useNavigate();
   const toast = useToast();
+  const saveFile = useSaveFile();
   const [respaldo, setRespaldo] = useState<'crear' | 'restaurar' | null>(null);
   const [purgar, setPurgar] = useState(false);
   const [snapId, setSnapId] = useState<string | null>(null);
@@ -114,14 +115,13 @@ export default function DatosPage() {
             <Button
               variant="secondary"
               icon="download"
-              onClick={async () => {
-                const json = JSON.stringify(await exportarConfiguracion(db), null, 2);
-                await fileOutput.get().save({
+              onClick={() =>
+                void saveFile(async () => ({
                   name: `configuracion-clinica-${today()}.json`,
                   mime: 'application/json',
-                  data: json,
-                });
-              }}
+                  data: JSON.stringify(await exportarConfiguracion(db), null, 2),
+                }))
+              }
             >
               Exportar configuración
             </Button>
@@ -203,6 +203,7 @@ export default function DatosPage() {
 }
 
 function RespaldoDialog({ modo, onClose }: { modo: 'crear' | 'restaurar'; onClose: () => void }) {
+  const saveFile = useSaveFile();
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [file, setFile] = useState<Uint8Array | null>(null);
@@ -220,10 +221,13 @@ function RespaldoDialog({ modo, onClose }: { modo: 'crear' | 'restaurar'; onClos
     if (modo === 'crear') {
       crear.mutate(undefined, {
         onSuccess: async (data) => {
-          await fileOutput
-            .get()
-            .save({ name: `respaldo-clinica-${today()}.ctbk`, mime: 'application/octet-stream', data });
-          onClose();
+          const r = await saveFile({
+            name: `respaldo-clinica-${today()}.ctbk`,
+            mime: 'application/octet-stream',
+            data,
+          });
+          // Si se canceló "Guardar como" o falló, el diálogo sigue abierto para reintentar.
+          if (r === 'saved' || r === 'downloaded') onClose();
         },
         onError: (e) => setError(errorMessage(e)),
       });

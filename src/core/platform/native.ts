@@ -1,6 +1,7 @@
 import { App } from '@capacitor/app';
 import { FileViewer } from '@capacitor/file-viewer';
 import { Directory, Encoding, Filesystem } from '@capacitor/filesystem';
+import { registerPlugin } from '@capacitor/core';
 import { Share } from '@capacitor/share';
 import type { Snapshot, SnapshotStore } from '@/core/backup/snapshots';
 import { snapshots } from '@/core/backup/snapshots';
@@ -12,34 +13,47 @@ function toBase64(data: Uint8Array): string {
   return btoa(s);
 }
 
-async function writeDocument(file: OutputFile) {
-  const isText = typeof file.data === 'string';
+const fileBase64 = (file: OutputFile) =>
+  toBase64(typeof file.data === 'string' ? new TextEncoder().encode(file.data) : file.data);
+
+/** Plugin propio (android/.../SaveFilePlugin.java): diálogo "Guardar como" del sistema. */
+const SaveFile = registerPlugin<{
+  save(o: { name: string; mime: string; data: string }): Promise<{ saved: boolean; uri?: string }>;
+}>('SaveFile');
+
+/** Copia temporal en la caché de la app (siempre escribible, sin permisos) para compartir o abrir. */
+async function writeTemp(file: OutputFile) {
   const r = await Filesystem.writeFile({
-    path: `ClinicaTamiz/${file.name}`,
-    directory: Directory.Documents,
+    path: `export/${file.name}`,
+    directory: Directory.Cache,
     recursive: true,
-    data: isText ? (file.data as string) : toBase64(file.data as Uint8Array),
-    ...(isText ? { encoding: Encoding.UTF8 } : {}),
+    data: fileBase64(file),
   });
   return r.uri;
 }
 
 /**
- * Salida de archivos en el dispositivo: Documentos/ClinicaTamiz, compartir
+ * Salida de archivos en el dispositivo: "Guardar como" del sistema, compartir
  * con el diálogo del sistema (WhatsApp, correo, Drive… lo decide el
  * usuario) e impresión vía visor del sistema (§6.5).
  */
 const nativeFileOutput: FileOutput = {
   async save(file) {
-    await writeDocument(file);
+    const r = await SaveFile.save({ name: file.name, mime: file.mime, data: fileBase64(file) });
+    return r.saved ? 'saved' : 'cancelled';
   },
   async share(file) {
-    const uri = await writeDocument(file);
-    await Share.share({ title: file.name, files: [uri] });
+    const uri = await writeTemp(file);
+    try {
+      await Share.share({ title: file.name, files: [uri] });
+    } catch (e) {
+      // Cerrar el diálogo de compartir no es un error.
+      if (!/cancel/i.test(String((e as Error)?.message ?? e))) throw e;
+    }
   },
   async print(file) {
     // Android: el visor de PDF del sistema ofrece "Imprimir" (Android Print Service).
-    const uri = await writeDocument(file);
+    const uri = await writeTemp(file);
     await FileViewer.openDocumentFromLocalPath({ path: uri.replace('file://', '') });
   },
 };

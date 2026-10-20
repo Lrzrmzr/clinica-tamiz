@@ -9,9 +9,12 @@ export interface OutputFile {
   data: Uint8Array | string;
 }
 
+/** 'downloaded': descarga del navegador; 'saved': el usuario eligió dónde guardarlo. */
+export type SaveOutcome = 'downloaded' | 'saved' | 'cancelled';
+
 export interface FileOutput {
-  /** Guarda el archivo (descarga en web; carpeta Documentos en el dispositivo). */
-  save(file: OutputFile): Promise<void>;
+  /** Guarda el archivo (descarga en web; "Guardar como" del sistema en el dispositivo). */
+  save(file: OutputFile): Promise<SaveOutcome>;
   /** Abre el diálogo de compartir del sistema, si existe. */
   share?(file: OutputFile): Promise<void>;
   /** Imprime un PDF. */
@@ -30,6 +33,7 @@ export const webFileOutput: FileOutput = {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    return 'downloaded';
   },
 
   async share(file) {
