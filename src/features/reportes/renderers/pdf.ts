@@ -1,7 +1,7 @@
 import type { Content, ContentTable, TDocumentDefinitions, TableCell } from 'pdfmake/interfaces';
 import { formatDateTime } from '@/core/utils/dates';
 import type { ChartSpec, ReportDocument, ReportSection } from '../engine/types';
-import { chartOption } from './chart-option';
+import { chartHeight, chartOption } from './chart-option';
 import { echarts } from './echarts-setup';
 import { formatCell, formatDelta } from './format';
 
@@ -21,11 +21,27 @@ const MUTED = '#64748b';
 export function chartSvg(spec: ChartSpec, width: number, height: number): string {
   const chart = echarts.init(null, null, { renderer: 'svg', ssr: true, width, height });
   try {
-    chart.setOption(chartOption(spec, { animation: false }));
+    chart.setOption(chartOption(spec, { animation: false, width }));
     return chart.renderToSVGString();
   } finally {
     chart.dispose();
   }
+}
+
+/** La gráfica se dibuja a 1.25× y se reduce al ancho en pt: textos de ~9 pt en papel. */
+const PDF_SCALE = 1.25;
+
+function pdfChart(spec: ChartSpec, widthPt: number, basePt: number): Content {
+  const w = Math.round(widthPt * PDF_SCALE);
+  const h = chartHeight(spec, w, Math.round(basePt * PDF_SCALE));
+  return { svg: chartSvg(spec, w, h), width: widthPt };
+}
+
+/** Solo las gráficas sencillas caben a media página sin amontonarse. */
+function fitsHalfWidth(spec: ChartSpec): boolean {
+  if (spec.type === 'pie') return spec.categories.length <= 6;
+  if (spec.series.length > 1) return false;
+  return spec.type === 'hbar' ? spec.categories.length <= 10 : spec.categories.length <= 8;
 }
 
 type Table = Extract<ReportSection, { kind: 'table' }>;
@@ -127,16 +143,13 @@ export function buildPdfDefinition(doc: ReportDocument, h: PdfHeader): TDocument
         });
         break;
       case 'chart': {
-        // Dos gráficas seguidas van lado a lado.
+        // Dos gráficas sencillas seguidas van lado a lado; las demás, a todo el ancho.
         const next = sections[i + 1];
-        if (next?.kind === 'chart') {
+        if (next?.kind === 'chart' && fitsHalfWidth(s.spec) && fitsHalfWidth(next.spec)) {
           const w = contentWidth / 2 - 6;
           content.push({
             columns: [s, next].map((c) => ({
-              stack: [
-                { text: (c as typeof s).title, style: 'h2' },
-                { svg: chartSvg((c as typeof s).spec, w, 200), width: w },
-              ],
+              stack: [{ text: c.title, style: 'h2' }, pdfChart(c.spec, w, 190)],
             })),
             columnGap: 12,
             margin: [0, 0, 0, 10],
@@ -144,11 +157,9 @@ export function buildPdfDefinition(doc: ReportDocument, h: PdfHeader): TDocument
           i++;
         } else {
           content.push({
-            stack: [
-              { text: s.title, style: 'h2' },
-              { svg: chartSvg(s.spec, contentWidth, 220), width: contentWidth },
-            ],
+            stack: [{ text: s.title, style: 'h2' }, pdfChart(s.spec, contentWidth, 210)],
             margin: [0, 0, 0, 10],
+            unbreakable: true,
           });
         }
         break;

@@ -1,4 +1,4 @@
-import { addMonths, formatDate, formatMonth, lastDayOfMonth, monthOf } from '@/core/utils/dates';
+import { addMonths, formatDate, formatMonthShort, lastDayOfMonth, monthOf } from '@/core/utils/dates';
 import { normalizeText } from '@/core/utils/normalize';
 import { listPendientes } from '@/features/pendientes/pendientes.service';
 import { crossTab, crossTabToTable, sortByTotal } from '../engine/aggregate';
@@ -159,7 +159,7 @@ export const r5Medios: ReportDefinition = {
         title: 'Tendencia mensual',
         spec: {
           type: 'line',
-          categories: months.map(formatMonth),
+          categories: months.map(formatMonthShort),
           series: trend.rows.map((r) => ({
             name: r.label,
             data: months.map((m) => trend.cells.get(r.key)?.get(m) ?? 0),

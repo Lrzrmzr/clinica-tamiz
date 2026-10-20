@@ -81,6 +81,13 @@ export function formatMonth(month: IsoMonth): string {
   return `${name[0]!.toUpperCase()}${name.slice(1)} ${year}`;
 }
 
+/** "Oct-26" (ejes de gráficas) */
+export function formatMonthShort(month: IsoMonth): string {
+  const { year, month: m } = splitMonth(month);
+  const name = MESES_CORTOS[m - 1]!;
+  return `${name[0]!.toUpperCase()}${name.slice(1)}-${String(year).slice(2)}`;
+}
+
 /** "15/10/2026" */
 export function formatDate(value: IsoDate): string {
   const [y, m, d] = value.split('-');
