@@ -57,6 +57,22 @@ Solo hacen falta un JDK 21 y el Android SDK (command-line tools, platform-tools,
 
 La primera compilación descarga unos 1.5 GB (Gradle y dependencias en `~/.gradle`).
 
+#### APK de producción (firmado)
+
+Es el que se instala en el teléfono de la clínica: no es depurable y no tiene permiso de Internet.
+
+1. Crea `android/keystore.properties` (no se versiona):
+   ```properties
+   storeFile=C:/ruta/a/clinica-tamiz-release.jks
+   storePassword=...
+   keyAlias=clinica-tamiz
+   keyPassword=...
+   ```
+2. `./gradlew assembleRelease` genera `android/app/build/outputs/apk/release/app-release.apk`.
+3. En cada versión nueva, sube `versionCode` (y `versionName`) en `android/app/build.gradle`.
+
+> **Respalda el `.jks` y su contraseña fuera de esta PC.** Android solo instala una actualización firmada con la misma llave. Si la pierdes, la única opción es desinstalar, y eso borra los datos (salvo que haya un respaldo de la app).
+
 ## Datos sensibles y pruebas golden
 
 Los Excel originales contienen datos de salud de menores y **no se versionan** (`.gitignore`). Las pruebas golden de `tests/golden` los leen desde la raíz del proyecto, o desde `GOLDEN_DIR`, y se omiten si no están. Con los archivos presentes verifican:
