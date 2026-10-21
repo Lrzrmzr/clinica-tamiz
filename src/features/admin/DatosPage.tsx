@@ -13,6 +13,7 @@ import {
 import { exportarConfiguracion, importarConfiguracion } from '@/core/backup/config-transfer';
 import { snapshots } from '@/core/backup/snapshots';
 import { Can } from '@/core/auth/session';
+import type { DatabaseAdapter } from '@/core/db/adapter';
 import { errorMessage } from '@/core/errors/app-error';
 import { formatDateTime, today } from '@/core/utils/dates';
 import { useSaveFile } from '@/shared/hooks/useSaveFile';
@@ -23,8 +24,14 @@ import { Field, TextInput } from '@/shared/ui/form';
 import { Alert, Card, Page, PageHeader } from '@/shared/ui/layout';
 import { useToast } from '@/shared/ui/toast-context';
 
-/** Tras restaurar, el actor y las cachés cambian: se reinicia la app. */
-const reiniciar = () => window.location.reload();
+/**
+ * Tras restaurar, el actor y las cachés cambian: se reinicia la app, no sin
+ * antes terminar de guardar la base (en web, recargar antes la perdería).
+ */
+async function reiniciar(db: DatabaseAdapter) {
+  await db.flush?.();
+  window.location.reload();
+}
 
 export default function DatosPage() {
   const { db } = useServices();
@@ -191,7 +198,11 @@ export default function DatosPage() {
         loading={restoreSnap.isPending}
         onCancel={() => setSnapId(null)}
         onConfirm={() =>
-          snapId && restoreSnap.mutate(snapId, { onSuccess: reiniciar, onSettled: () => setSnapId(null) })
+          snapId &&
+          restoreSnap.mutate(snapId, {
+            onSuccess: () => void reiniciar(db),
+            onSettled: () => setSnapId(null),
+          })
         }
       >
         <p>
@@ -203,6 +214,7 @@ export default function DatosPage() {
 }
 
 function RespaldoDialog({ modo, onClose }: { modo: 'crear' | 'restaurar'; onClose: () => void }) {
+  const { db } = useServices();
   const saveFile = useSaveFile();
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
@@ -232,7 +244,10 @@ function RespaldoDialog({ modo, onClose }: { modo: 'crear' | 'restaurar'; onClos
         onError: (e) => setError(errorMessage(e)),
       });
     } else {
-      restaurar.mutate(undefined, { onSuccess: reiniciar, onError: (e) => setError(errorMessage(e)) });
+      restaurar.mutate(undefined, {
+        onSuccess: () => void reiniciar(db),
+        onError: (e) => setError(errorMessage(e)),
+      });
     }
   };
 

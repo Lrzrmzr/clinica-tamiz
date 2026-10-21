@@ -15,6 +15,7 @@ export interface SqlJsAdapterOptions {
 export class SqlJsAdapter implements DatabaseAdapter {
   private readonly mutex = new Mutex();
   private db: Database;
+  flush?: () => Promise<void>;
 
   constructor(
     private readonly SQL: SqlJsStatic,
