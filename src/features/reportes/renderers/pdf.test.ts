@@ -1,5 +1,6 @@
 import { createTestDb, insertAtencionRaw } from '@/test-utils/db';
 import { r1Semanal, r2Mensual } from '../definitions/r1-r2';
+import { formatDelta } from './format';
 import { buildPdfDefinition, chartSvg, renderPdf } from './pdf';
 
 const header = {
@@ -18,6 +19,23 @@ describe('PDF', () => {
       200,
     );
     expect(svg.startsWith('<svg')).toBe(true);
+  });
+
+  it('el cambio porcentual del PDF usa signos y no flechas (la fuente no las tiene)', () => {
+    expect(formatDelta(35.4, { signos: true })).toBe('+35.4 %');
+    expect(formatDelta(-12, { signos: true })).toBe('-12.0 %');
+    expect(formatDelta(35.4)).toBe('▲ 35.4 %');
+  });
+
+  it('las etiquetas de valor no llevan contorno blanco (el PDF ignora paint-order)', () => {
+    const svg = chartSvg(
+      { type: 'bar', categories: ['A', 'B'], series: [{ name: 'x', data: [17, 11] }] },
+      300,
+      200,
+    );
+    const label = /<text[^>]*>17<\/text>/.exec(svg)?.[0] ?? '';
+    expect(label).not.toBe('');
+    expect(label).not.toMatch(/stroke="rgb\(255,255,255\)"|stroke="#fff/);
   });
 
   it.each([0, 1, 500])(

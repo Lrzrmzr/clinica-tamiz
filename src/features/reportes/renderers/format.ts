@@ -16,7 +16,13 @@ export function formatCell(value: CellValue, col: ReportColumn): string {
   }
 }
 
-export function formatDelta(delta: number | null | undefined): string | null {
+/**
+ * Cambio porcentual: "▲ 35.4 %" en pantalla. Con `signos`, "+35.4 %" / "-35.4 %"
+ * (para el PDF: su fuente no incluye ▲ ▼ y saldrían como un cuadro vacío).
+ */
+export function formatDelta(delta: number | null | undefined, { signos = false } = {}): string | null {
   if (delta === null || delta === undefined) return null;
-  return `${delta > 0 ? '▲' : delta < 0 ? '▼' : '='} ${Math.abs(delta).toFixed(1)} %`;
+  const n = `${Math.abs(delta).toFixed(1)} %`;
+  if (signos) return delta > 0 ? `+${n}` : delta < 0 ? `-${n}` : n;
+  return `${delta > 0 ? '▲' : delta < 0 ? '▼' : '='} ${n}`;
 }
