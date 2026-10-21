@@ -134,8 +134,14 @@ export function buildPdfDefinition(doc: ReportDocument, h: PdfHeader): TDocument
             stack: [
               { text: k.label, color: MUTED, fontSize: 8 },
               { text: k.value.toLocaleString('es-MX'), fontSize: 18, bold: true },
-              ...(formatDelta(k.delta)
-                ? [{ text: `${formatDelta(k.delta)} vs mes anterior`, fontSize: 7, color: MUTED }]
+              ...(formatDelta(k.delta, { signos: true })
+                ? [
+                    {
+                      text: `${formatDelta(k.delta, { signos: true })} vs mes anterior`,
+                      fontSize: 7,
+                      color: MUTED,
+                    },
+                  ]
                 : []),
             ],
           })),

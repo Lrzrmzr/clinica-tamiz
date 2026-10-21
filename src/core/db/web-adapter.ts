@@ -65,6 +65,12 @@ export async function createWebDatabase(): Promise<SqlJsAdapter> {
     flush(adapter);
   };
   addEventListener('pagehide', flushNow);
+  // Antes de recargar la app (p. ej. tras restaurar) hay que esperar a que IndexedDB confirme.
+  adapter.flush = async () => {
+    clearTimeout(timer);
+    pending = false;
+    await idbPut(adapter.exportSync());
+  };
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') flushNow();
   });

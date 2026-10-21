@@ -18,6 +18,11 @@ const FONT_SIZE = 11;
 const CHAR_W = 6.3;
 const LEGEND_ROW_H = 22;
 const textWidth = (s: string) => s.length * CHAR_W;
+/**
+ * Sin contorno en las etiquetas: ECharts lo dibuja blanco con `paint-order`,
+ * que el PDF ignora, y el contorno tapa el número.
+ */
+const NO_TEXT_BORDER = { textBorderWidth: 0, textBorderColor: 'transparent' };
 
 export interface ChartLayoutOptions {
   animation?: boolean;
@@ -103,7 +108,7 @@ export function chartOption(spec: ChartSpec, opts: ChartLayoutOptions = {}): ECh
           top: 0,
           bottom: legendH,
           avoidLabelOverlap: true,
-          label: { formatter: many ? '{c}' : '{b}: {c}', fontSize: FONT_SIZE },
+          label: { formatter: many ? '{c}' : '{b}: {c}', fontSize: FONT_SIZE, ...NO_TEXT_BORDER },
           labelLine: { length: 8, length2: 6 },
           data: spec.categories.map((name, i) => ({ name, value: spec.series[0]?.data[i] ?? 0 })),
         },
@@ -150,6 +155,8 @@ export function chartOption(spec: ChartSpec, opts: ChartLayoutOptions = {}): ECh
         show: spec.type !== 'stacked' && singleSeries,
         position: horizontal ? 'right' : 'top',
         fontSize: FONT_SIZE,
+        color: '#334155',
+        ...NO_TEXT_BORDER,
       },
       smooth: false,
     })),

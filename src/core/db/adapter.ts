@@ -32,6 +32,8 @@ export interface DatabaseAdapter extends SqlExecutor {
   exportBinary(): Promise<Uint8Array>;
   /** Reemplaza la base completa por una imagen binaria (restauración). */
   importBinary(data: Uint8Array): Promise<void>;
+  /** Termina de guardar lo pendiente (la base web persiste en IndexedDB con retraso). */
+  flush?(): Promise<void>;
   close(): Promise<void>;
 }
 
