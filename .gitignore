@@ -20,6 +20,18 @@ ios/App/build/
 *.db
 *.ctbk
 
+# Binarios y firma de Android: la llave y su contraseña nunca se versionan.
+*.apk
+*.aab
+*.jks
+*.keystore
+keystore.properties
+local.properties
+
+# Variables de entorno
+.env
+.env.*
+
 # Editor / SO
 .vscode/*
 !.vscode/extensions.json

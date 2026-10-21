@@ -1,111 +1,219 @@
 # Clínica Tamiz
 
-App **100 % local** para registrar atenciones de tamiz neonatal, dar seguimiento a estudios pendientes y generar los reportes semanales y mensuales que hoy se arman a mano en Excel. Funciona en Android (Capacitor) y en el navegador; no usa APIs ni servicios externos.
+App móvil para **llevar el registro de las atenciones de tamiz neonatal de una sucursal**. Sustituye a la hoja de Excel "TABLA MENSUAL" que se llenaba a mano: se captura cada atención tocando opciones, se da seguimiento a los estudios pendientes y se generan los reportes semanales y mensuales.
 
-El diseño completo está en [docs/plan-app-clinica-tamiz.md](docs/plan-app-clinica-tamiz.md) y las decisiones de implementación en [docs/arquitectura.md](docs/arquitectura.md).
+Funciona **100 % sin conexión** en un solo teléfono Android. No hay servidor, cuentas de usuario ni APIs externas: los datos viven cifrados en el dispositivo y solo salen cuando el usuario exporta un reporte o un respaldo.
 
-## Qué incluye
+<p align="center">
+  <img src="docs/img/inicio.png" width="200" alt="Pantalla de inicio">
+  <img src="docs/img/nueva-atencion.png" width="200" alt="Captura de una atención">
+  <img src="docs/img/pendientes.png" width="200" alt="Estudios pendientes">
+  <img src="docs/img/reporte.png" width="200" alt="Reporte de medios de referencia">
+</p>
+<p align="center"><sub>Capturas con datos ficticios.</sub></p>
 
-| Área | Funcionalidad |
-|---|---|
-| Captura | Formulario en botones grandes (§5.1), precarga de estudios por paquete, pendientes sugeridos en < 1 mes, buscador de pediatras con alta rápida y detección de similares, reglas de §5.2 (errores y advertencias con confirmación) |
-| Atenciones | Listado por mes/semana con `NUMERO` derivado, búsqueda por folio, edición con historial, borrado lógico con "Deshacer" |
-| Pendientes | Lista por antigüedad, completar con fecha y cancelar |
-| Reportes | R1–R9 de §6.2 y constructor de tablas cruzadas con favoritos. Exportación a **PDF** (carta), **Excel compatible** (mismas columnas que la tabla mensual, una hoja por semana), Excel y CSV; imprimir y compartir |
-| Importador | Asistente para `TABLA MENSUAL *.xlsx`: detecta hojas, normaliza con alias, reconstruye estudios y pendientes, agrupa valores desconocidos y los convierte en alias permanentes; idempotente por folio |
-| Administración | Catálogos de sistema protegidos (§9.7), paquetes, estudios, medios, pediatras (fusión), texto libre, alias, parámetros, formato de reportes, datos, seguridad, bitácora, perfil |
-| Seguridad | SQLCipher en Android, respaldos cifrados (AES-256-GCM + PBKDF2), respaldos automáticos antes de cambios masivos, PIN de bloqueo, `FLAG_SECURE`, sin Internet en release |
-| Identidad | Administrador local sin login, con `Actor`, permisos, `assertCan` y bitácora desde la migración 1 (§9) |
+## Alcance
+
+- **Una sucursal, un dispositivo, un administrador.** No hay sincronización entre teléfonos ni manejo de varias sucursales. El modelo de datos ya registra `device_id`, actor y bitácora para que una sincronización futura sea posible.
+- **Datos de salud de menores.** No se guardan nombres de bebés ni de padres, pero sí un teléfono de contacto opcional; por eso la seguridad del dispositivo no es opcional (ver [Privacidad y seguridad](#privacidad-y-seguridad)).
+
+## Funcionalidad
+
+| Módulo             | Qué hace                                                                                                                                                                                                                                                                                                                                                                |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Captura**        | Formulario de botones grandes: fecha, folio sugerido, género, edad, paquete (precarga sus estudios), estado por estudio, datos de los padres, institución y medio de referencia. Buscador de pediatras con alta rápida y detección de nombres parecidos. Validaciones con errores y advertencias que piden confirmación.                                                |
+| **Atenciones**     | Listado por mes y semana con el número consecutivo del mes, búsqueda por folio, edición con historial y borrado lógico con "Deshacer".                                                                                                                                                                                                                                  |
+| **Pendientes**     | Estudios por completar, ordenados por antigüedad; se marcan como realizados (con fecha) o cancelados.                                                                                                                                                                                                                                                                   |
+| **Reportes**       | R1 semanal, R2 mensual, R3 estudios, R4 pediatras, R5 medios, R6 sociodemográfico, R7 pendientes, R8 listado, R9 comparativo y un constructor de tablas cruzadas con favoritos. Exporta a **PDF** (carta, con gráficas), **Excel**, **CSV** y **Excel compatible** (mismas columnas que la TABLA MENSUAL, una hoja por semana). Se puede guardar, imprimir o compartir. |
+| **Importador**     | Asistente para los archivos `TABLA MENSUAL *.xlsx` históricos: detecta hojas, normaliza valores, pide resolver los textos desconocidos (y recuerda la respuesta como alias) y no duplica al reimportar.                                                                                                                                                                 |
+| **Administración** | Catálogos (protegidos y de operación), paquetes, estudios, medios, pediatras con fusión de duplicados, alias, parámetros (inicio de semana, folio, umbrales), formato de reportes (nombre y logo), perfil, datos, seguridad y bitácora.                                                                                                                                 |
+| **Respaldos**      | Respaldo completo cifrado con contraseña, restauración, respaldos automáticos antes de operaciones masivas y exportación de la configuración sin datos de pacientes.                                                                                                                                                                                                    |
+
+La semana de la clínica va de **sábado a viernes** (configurable), igual que en el Excel original.
+
+## Stack
+
+| Capa           | Tecnología                                                                                                  |
+| -------------- | ----------------------------------------------------------------------------------------------------------- |
+| Interfaz       | React 19, TypeScript 5.8, Tailwind CSS 4, React Router 7 (hash router)                                      |
+| Estado y datos | TanStack Query 5, Zod 3                                                                                     |
+| Base de datos  | SQLite: **SQLCipher** en Android (`@capacitor-community/sqlite`) y **sql.js** (WASM) en navegador y pruebas |
+| App nativa     | Capacitor 8 (Android). Plugin propio `SaveFile` para el "Guardar como" del sistema                          |
+| Reportes       | pdfmake (PDF), Apache ECharts 5 (gráficas, SSR a SVG para el PDF), SheetJS 0.20.3 (Excel)                   |
+| Herramientas   | Vite 6, Vitest 3, Testing Library, ESLint 9, Prettier 3                                                     |
+
+## Arquitectura
+
+```
+UI (React)  →  hooks (TanStack Query)  →  servicios  →  repositorios / SQL  →  DatabaseAdapter
+                                          (reglas, permisos, bitácora)          ├─ CapacitorAdapter (SQLCipher)
+                                                                                └─ SqlJsAdapter (web / pruebas)
+```
+
+- Todos los servicios reciben `ServiceContext { db, actor }`, verifican permisos con `assertCan` y escriben en la bitácora **dentro de la misma transacción** que el cambio.
+- Los catálogos son datos, no código: el código solo conoce claves y códigos inmutables (protegidos con triggers en la base).
+- La agregación de reportes se hace en memoria sobre "hechos" desnormalizados, con dimensiones en lista blanca (sin SQL dinámico).
+
+Las decisiones de diseño y sus motivos están en [docs/arquitectura.md](docs/arquitectura.md).
 
 ## Requisitos
 
-- Node.js ≥ 20 (probado con 24).
-- Para Android: Android Studio (con JDK 21 incluido), Android SDK 36 y unos 3 GB libres para Gradle.
+- **Node.js 20 o superior** (desarrollado con Node 24) y npm.
+- **Para generar el APK:** JDK 21 y Android SDK (platform 36, build-tools). No hace falta Android Studio; basta con las _command-line tools_. La primera compilación descarga unos 1.5 GB de Gradle y dependencias.
 
-## Uso
-
-```bash
-npm install
-npm run dev          # http://localhost:5173 (base en IndexedDB del navegador)
-npm test             # pruebas (Vitest)
-npm run lint && npm run typecheck
-npm run build        # dist/
-```
-
-### Android
+## Inicio rápido
 
 ```bash
-npm run android:sync   # build web + cap sync
-npm run android:open   # abre Android Studio
+npm ci
+npm run dev          # http://localhost:5173  (base sql.js persistida en IndexedDB)
 ```
 
-#### Compilar sin Android Studio
+La versión web sirve para **desarrollo**; el uso real es la app Android.
 
-Solo hacen falta un JDK 21 y el Android SDK (command-line tools, platform-tools, build-tools). Gradle se descarga solo con el wrapper.
+| Script                  | Descripción                                |
+| ----------------------- | ------------------------------------------ |
+| `npm run dev`           | Servidor de desarrollo con recarga en vivo |
+| `npm run build`         | Typecheck y build de producción en `dist/` |
+| `npm test`              | Pruebas (Vitest)                           |
+| `npm run test:coverage` | Pruebas con cobertura                      |
+| `npm run typecheck`     | Verificación de tipos                      |
+| `npm run lint`          | ESLint                                     |
+| `npm run format`        | Prettier                                   |
+| `npm run android:sync`  | Build web + `cap sync android`             |
 
-1. `android/local.properties` (no se versiona) con la ruta del SDK. Usa `/`: en `.properties` la `\` es carácter de escape.
-   ```properties
-   sdk.dir=C\:/Users/<usuario>/AppData/Local/Android/Sdk
-   ```
-2. Compilar:
-   ```bash
-   npm run android:sync
-   cd android
-   JAVA_HOME="C:\ruta\al\jdk-21" ./gradlew assembleDebug
-   ```
-3. El APK queda en `android/app/build/outputs/apk/debug/app-debug.apk`. Para instalarlo en un teléfono conectado por USB: `adb install -r` con esa ruta.
+> Usa **npm**. El lockfile del proyecto es `package-lock.json`; instalar con pnpm o yarn genera otro árbol de dependencias.
 
-La primera compilación descarga unos 1.5 GB (Gradle y dependencias en `~/.gradle`).
+## Generar el APK
 
-#### APK de producción (firmado)
+### 1. Ruta del SDK
 
-Es el que se instala en el teléfono de la clínica: no es depurable y no tiene permiso de Internet.
+Crea `android/local.properties` (no se versiona). Usa `/`, porque en `.properties` la `\` es un carácter de escape:
 
-1. Crea `android/keystore.properties` (no se versiona):
-   ```properties
-   storeFile=C:/ruta/a/clinica-tamiz-release.jks
-   storePassword=...
-   keyAlias=clinica-tamiz
-   keyPassword=...
-   ```
-2. `./gradlew assembleRelease` genera `android/app/build/outputs/apk/release/app-release.apk`.
-3. En cada versión nueva, sube `versionCode` (y `versionName`) en `android/app/build.gradle`.
+```properties
+sdk.dir=C\:/Users/<usuario>/AppData/Local/Android/Sdk
+```
 
-> **Respalda el `.jks` y su contraseña fuera de esta PC.** Android solo instala una actualización firmada con la misma llave. Si la pierdes, la única opción es desinstalar, y eso borra los datos (salvo que haya un respaldo de la app).
+### 2. APK de depuración
 
-## Datos sensibles y pruebas golden
+```bash
+npm run android:sync
+cd android
+JAVA_HOME="/ruta/al/jdk-21" ./gradlew assembleDebug
+# → android/app/build/outputs/apk/debug/app-debug.apk
+```
 
-Los Excel originales contienen datos de salud de menores y **no se versionan** (`.gitignore`). Las pruebas golden de `tests/golden` los leen desde la raíz del proyecto, o desde `GOLDEN_DIR`, y se omiten si no están. Con los archivos presentes verifican:
-- Las cifras de §11.1.
+### 3. APK de producción (firmado)
+
+Crea `android/keystore.properties` (no se versiona) apuntando a tu llave:
+
+```properties
+storeFile=C:/ruta/a/clinica-tamiz-release.jks
+storePassword=...
+keyAlias=clinica-tamiz
+keyPassword=...
+```
+
+Para generar una llave nueva:
+
+```bash
+keytool -genkeypair -v -keystore clinica-tamiz-release.jks -storetype PKCS12 \
+  -alias clinica-tamiz -keyalg RSA -keysize 4096 -validity 10000
+```
+
+Luego:
+
+```bash
+npm run android:sync
+cd android && ./gradlew assembleRelease
+# → android/app/build/outputs/apk/release/app-release.apk
+```
+
+En cada versión sube `versionCode` y `versionName` en [android/app/build.gradle](android/app/build.gradle).
+
+> **Respalda la llave `.jks` y su contraseña fuera del equipo.** Android solo instala una actualización firmada con la misma llave; si se pierde, la única salida es desinstalar, y eso **borra los datos** del teléfono.
+
+## Pruebas
+
+```bash
+npm test
+```
+
+Incluyen pruebas unitarias, de integración contra SQLite en memoria, de interfaz con Testing Library y **pruebas golden** con los Excel reales. Las golden verifican:
+
+- Las cifras del análisis original.
 - La importación de los 293 registros.
-- La idempotencia.
-- La ida y vuelta: exportar el Excel compatible y volver a importarlo.
+- Que reimportar no duplique.
+- La ida y vuelta: exportar a "Excel compatible" y volver a importar.
+
+Los Excel originales **no están en el repositorio** (contienen datos de salud de menores). Las pruebas golden los buscan en la raíz del proyecto o en la carpeta indicada por `GOLDEN_DIR`, y se omiten si no los encuentran:
+
+```bash
+GOLDEN_DIR=/ruta/segura/a/los/excel npm test
+```
+
+## Privacidad y seguridad
+
+| Medida                         | Implementación                                                                     |
+| ------------------------------ | ---------------------------------------------------------------------------------- |
+| Base cifrada                   | SQLCipher; clave aleatoria guardada en el Android Keystore                         |
+| Sin red                        | El permiso `INTERNET` se elimina del manifiesto de release                         |
+| Bloqueo                        | PIN de 4 a 8 dígitos (PBKDF2-SHA256), al abrir y al volver de segundo plano        |
+| Capturas de pantalla           | Bloqueadas con `FLAG_SECURE`                                                       |
+| Respaldo en la nube de Android | Desactivado (`allowBackup=false`, `data_extraction_rules`)                         |
+| Respaldos                      | AES-256-GCM con clave derivada por PBKDF2-SHA256 (310 000 iteraciones)             |
+| Auditoría                      | Bitácora de cada alta, cambio, borrado, importación y restauración                 |
+| Repositorio                    | `.gitignore` excluye Excel, CSV, bases, respaldos (`.ctbk`), APK y llaves de firma |
 
 ## Estructura
 
 ```
 src/
-├── app/            arranque, router, layout, providers
+├── app/            arranque, rutas, layout y providers
 ├── core/
-│   ├── db/         DatabaseAdapter, sql.js (web/pruebas), Capacitor/SQLCipher, migraciones, seed, volcado
-│   ├── auth/       Actor, permisos, AuthProvider, <Can>, <RequirePerm>
+│   ├── db/         DatabaseAdapter, adaptadores, migraciones, seed
+│   ├── auth/       actor, permisos, sesión
 │   ├── audit/      bitácora
-│   ├── backup/     cifrado, respaldos, respaldos automáticos, configuración portable
+│   ├── backup/     cifrado, respaldos, configuración portable
 │   ├── security/   PIN y pantalla de bloqueo
 │   ├── platform/   salida de archivos (web y nativa)
 │   ├── settings/   parámetros
 │   └── utils/      semanas de la clínica, fechas, normalización, similitud
-├── features/       atenciones, pendientes, catalogos, pediatras, reportes, importacion, dashboard, admin
+├── features/       atenciones, pendientes, catalogos, pediatras, reportes,
+│                   importacion, dashboard, admin
 ├── shared/         componentes de UI y hooks
 └── test-utils/     base en memoria y render con providers
 tests/golden/       pruebas con los Excel reales (opcionales)
-android/            proyecto nativo (Capacitor 8)
+android/            proyecto nativo (Capacitor 8) y plugin SaveFile
+docs/               plan, arquitectura, manual de uso y capturas
 ```
 
-## Flujo de trabajo con Git
+## Documentación
 
-- `main`: versiones liberadas (etiquetas `vX.Y.Z`).
+| Documento                                                                            | Para quién                                               |
+| ------------------------------------------------------------------------------------ | -------------------------------------------------------- |
+| [docs/Manual-de-uso-App-Clinica-Tamiz.pdf](docs/Manual-de-uso-App-Clinica-Tamiz.pdf) | Personal de la sucursal: manual paso a paso con capturas |
+| [docs/plan-app-clinica-tamiz.md](docs/plan-app-clinica-tamiz.md)                     | Análisis del Excel original y diseño funcional completo  |
+| [docs/arquitectura.md](docs/arquitectura.md)                                         | Decisiones técnicas y desviaciones respecto al plan      |
+| [CHANGELOG.md](CHANGELOG.md)                                                         | Historial de versiones                                   |
+
+## Flujo de trabajo
+
+- `main`: versiones liberadas, con etiqueta `vX.Y.Z`.
 - `develop`: integración.
-- `feature/*`: una rama por fase o funcionalidad, fusionada en `develop` con `--no-ff`.
-- Commits en formato *Conventional Commits* (`feat`, `fix`, `docs`, `chore`, `style`…).
+- `feature/*`, `fix/*`, `docs/*`: una rama por cambio, fusionada en `develop` con `--no-ff`.
+- Commits con [Conventional Commits](https://www.conventionalcommits.org/es/v1.0.0/) en español.
 
+## Estado
+
+- **v1.0.0** publicada en `main`.
+- En `develop` está la **1.1.0**:
+  - Nombre del usuario al primer inicio.
+  - "Guardar como" nativo al exportar.
+  - Gráficas legibles en pantalla y en PDF.
+  - APK firmado.
+  - Manual de uso.
+- La 1.1.0 se pasa a `main` cuando termine la prueba en el dispositivo.
+
+## Licencia
+
+Software de uso interno de la clínica. Todos los derechos reservados.
