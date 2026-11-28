@@ -1,3 +1,8 @@
+/*
+ * Clínica Tamiz
+ * Copyright (c) 2026 Lorenzo Ramirez Reyes. Todos los derechos reservados.
+ * https://lrzrmzr.github.io/portafolio/
+ */
 package mx.clinica.tamiz;
 
 import android.os.Bundle;
