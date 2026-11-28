@@ -58,30 +58,30 @@ Las decisiones de diseño y sus motivos están en [docs/arquitectura.md](docs/ar
 
 ## Requisitos
 
-- **Node.js 20 o superior** (desarrollado con Node 24) y npm.
+- **Node.js 20 o superior** (desarrollado con Node 24) y **pnpm 11** (`corepack enable` lo activa con la versión fijada en `package.json`).
 - **Para generar el APK:** JDK 21 y Android SDK (platform 36, build-tools). No hace falta Android Studio; basta con las _command-line tools_. La primera compilación descarga unos 1.5 GB de Gradle y dependencias.
 
 ## Inicio rápido
 
 ```bash
-npm ci
-npm run dev          # http://localhost:5173  (base sql.js persistida en IndexedDB)
+pnpm install
+pnpm dev             # http://localhost:5173  (base sql.js persistida en IndexedDB)
 ```
 
 La versión web sirve para **desarrollo**; el uso real es la app Android.
 
-| Script                  | Descripción                                |
-| ----------------------- | ------------------------------------------ |
-| `npm run dev`           | Servidor de desarrollo con recarga en vivo |
-| `npm run build`         | Typecheck y build de producción en `dist/` |
-| `npm test`              | Pruebas (Vitest)                           |
-| `npm run test:coverage` | Pruebas con cobertura                      |
-| `npm run typecheck`     | Verificación de tipos                      |
-| `npm run lint`          | ESLint                                     |
-| `npm run format`        | Prettier                                   |
-| `npm run android:sync`  | Build web + `cap sync android`             |
+| Script               | Descripción                                |
+| -------------------- | ------------------------------------------ |
+| `pnpm dev`           | Servidor de desarrollo con recarga en vivo |
+| `pnpm build`         | Typecheck y build de producción en `dist/` |
+| `pnpm test`          | Pruebas (Vitest)                           |
+| `pnpm test:coverage` | Pruebas con cobertura                      |
+| `pnpm typecheck`     | Verificación de tipos                      |
+| `pnpm lint`          | ESLint                                     |
+| `pnpm format`        | Prettier                                   |
+| `pnpm android:sync`  | Build web + `cap sync android`             |
 
-> Usa **npm**. El lockfile del proyecto es `package-lock.json`; instalar con pnpm o yarn genera otro árbol de dependencias.
+> Usa **pnpm**: el lockfile del proyecto es `pnpm-lock.yaml`. Instalar con npm o yarn genera otro árbol de dependencias.
 
 ## Generar el APK
 
@@ -96,7 +96,7 @@ sdk.dir=C\:/Users/<usuario>/AppData/Local/Android/Sdk
 ### 2. APK de depuración
 
 ```bash
-npm run android:sync
+pnpm android:sync
 cd android
 JAVA_HOME="/ruta/al/jdk-21" ./gradlew assembleDebug
 # → android/app/build/outputs/apk/debug/app-debug.apk
@@ -123,7 +123,7 @@ keytool -genkeypair -v -keystore clinica-tamiz-release.jks -storetype PKCS12 \
 Luego:
 
 ```bash
-npm run android:sync
+pnpm android:sync
 cd android && ./gradlew assembleRelease
 # → android/app/build/outputs/apk/release/app-release.apk
 ```
@@ -135,7 +135,7 @@ En cada versión sube `versionCode` y `versionName` en [android/app/build.gradle
 ## Pruebas
 
 ```bash
-npm test
+pnpm test
 ```
 
 Incluyen pruebas unitarias, de integración contra SQLite en memoria, de interfaz con Testing Library y **pruebas golden** con los Excel reales. Las golden verifican:
@@ -148,7 +148,7 @@ Incluyen pruebas unitarias, de integración contra SQLite en memoria, de interfa
 Los Excel originales **no están en el repositorio** (contienen datos de salud de menores). Las pruebas golden los buscan en la raíz del proyecto o en la carpeta indicada por `GOLDEN_DIR`, y se omiten si no los encuentran:
 
 ```bash
-GOLDEN_DIR=/ruta/segura/a/los/excel npm test
+GOLDEN_DIR=/ruta/segura/a/los/excel pnpm test
 ```
 
 ## Privacidad y seguridad

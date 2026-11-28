@@ -1,0 +1,4 @@
+# Dependencias autorizadas a ejecutar scripts al instalar (pnpm las bloquea por defecto).
+allowBuilds:
+  esbuild: true # binario que usa Vite
+  fsevents: false # solo macOS

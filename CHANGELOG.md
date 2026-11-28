@@ -13,6 +13,11 @@ En `develop`; se publica en `main` tras la prueba en el dispositivo.
 - APK de release firmado (llave fuera del repositorio) y compilación desde la terminal sin Android Studio.
 - Manual de uso en PDF para el personal ([docs/Manual-de-uso-App-Clinica-Tamiz.pdf](docs/Manual-de-uso-App-Clinica-Tamiz.pdf)).
 
+### Cambiado
+
+- Gestor de paquetes: **pnpm 11** en lugar de npm (`pnpm-lock.yaml` generado desde el `package-lock.json` anterior, con las mismas versiones). Versión fijada con `packageManager`.
+- Derechos de autor de Lorenzo Ramirez Reyes (`LICENSE`, encabezados de código y crédito con enlace al portafolio en la pantalla Más).
+
 ### Corregido
 
 - Gráficas amontonadas: leyenda abajo con alto calculado, etiquetas rotadas cuando no caben; en el PDF, las gráficas de varias series van a todo el ancho.
