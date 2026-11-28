@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Can } from '@/core/auth/session';
 import { contarPendientes } from '@/features/pendientes/pendientes.service';
 import { Badge, Card, ListLink, Page, PageHeader } from '@/shared/ui/layout';
+import { CREDITS } from './credits';
 import { qk } from './query-keys';
 import { useServices } from './services-context';
 
@@ -42,6 +43,23 @@ export default function MasPage() {
             />
           </Can>
         </Card>
+
+        <footer className="mt-8 space-y-1 text-center text-xs text-slate-500">
+          <p>
+            © {CREDITS.year} {CREDITS.author}. Todos los derechos reservados.
+          </p>
+          <p>
+            {/* En Android, Capacitor abre los enlaces externos en el navegador del sistema. */}
+            <a
+              href={CREDITS.portfolioUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-brand-700 underline underline-offset-2"
+            >
+              Ver portafolio del desarrollador
+            </a>
+          </p>
+        </footer>
       </Page>
     </>
   );

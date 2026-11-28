@@ -214,6 +214,12 @@ docs/               plan, arquitectura, manual de uso y capturas
   - Manual de uso.
 - La 1.1.0 se pasa a `main` cuando termine la prueba en el dispositivo.
 
+## Autor
+
+Desarrollado por **Lorenzo Ramirez Reyes**. [Portafolio](https://lrzrmzr.github.io/portafolio/)
+
 ## Licencia
 
-Software de uso interno de la clínica. Todos los derechos reservados.
+Copyright © 2026 Lorenzo Ramirez Reyes. Todos los derechos reservados.
+
+Software propietario: no se permite copiar, modificar ni distribuir sin autorización por escrito del autor. Consulta [LICENSE](LICENSE).
