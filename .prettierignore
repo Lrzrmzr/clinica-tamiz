@@ -4,3 +4,4 @@ android
 ios
 docs
 src/core/db/seed/catalogos-seed.json
+pnpm-lock.yaml
