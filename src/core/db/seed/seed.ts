@@ -3,10 +3,22 @@ import { ALL_PERMISSIONS, PERMISSIONS, isPermission } from '@/core/auth/permissi
 import { clock } from '@/core/utils/clock';
 import { newId } from '@/core/utils/ids';
 import { normalizePersonName, normalizeText } from '@/core/utils/normalize';
-import seedJson from './catalogos-seed.json';
+import seedFicticio from './catalogos-seed.json';
 import type { SeedFile } from './seed-types';
 
-export const DEFAULT_SEED = seedJson as unknown as SeedFile;
+/**
+ * El catálogo real de la clínica (nombres de pediatras) no se versiona:
+ * `catalogos-seed.real.json` está ignorado por git. Si existe al compilar, la
+ * app lo usa; si no, o en pruebas, se usa el seed versionado con pediatras
+ * ficticios.
+ */
+const seedLocal = Object.values(
+  import.meta.glob<{ default: unknown }>('./catalogos-seed.real.json', { eager: true }),
+)[0]?.default;
+
+export const DEFAULT_SEED = (import.meta.env.MODE !== 'test' && seedLocal
+  ? seedLocal
+  : seedFicticio) as unknown as SeedFile;
 
 /** Valor de `import_aliases.valor_id` que indica "descartar el dato" (p. ej. pediatra `D`). */
 export const ALIAS_DESCARTAR = '__DESCARTAR__';
