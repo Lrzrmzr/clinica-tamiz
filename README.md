@@ -145,7 +145,7 @@ Incluyen pruebas unitarias, de integración contra SQLite en memoria, de interfa
 - Que reimportar no duplique.
 - La ida y vuelta: exportar a "Excel compatible" y volver a importar.
 
-Los Excel originales **no están en el repositorio** (contienen datos de salud de menores). Las pruebas golden los buscan en la raíz del proyecto o en la carpeta indicada por `GOLDEN_DIR`, y se omiten si no los encuentran:
+Los Excel originales **no están en el repositorio** (contienen datos de salud de menores), ni tampoco el catálogo real de pediatras. Las pruebas golden necesitan ambos: los Excel en la raíz del proyecto o en la carpeta indicada por `GOLDEN_DIR`, y `src/core/db/seed/catalogos-seed.real.json`. Si falta alguno, se omiten:
 
 ```bash
 GOLDEN_DIR=/ruta/segura/a/los/excel pnpm test
@@ -153,16 +153,17 @@ GOLDEN_DIR=/ruta/segura/a/los/excel pnpm test
 
 ## Privacidad y seguridad
 
-| Medida                         | Implementación                                                                     |
-| ------------------------------ | ---------------------------------------------------------------------------------- |
-| Base cifrada                   | SQLCipher; clave aleatoria guardada en el Android Keystore                         |
-| Sin red                        | El permiso `INTERNET` se elimina del manifiesto de release                         |
-| Bloqueo                        | PIN de 4 a 8 dígitos (PBKDF2-SHA256), al abrir y al volver de segundo plano        |
-| Capturas de pantalla           | Bloqueadas con `FLAG_SECURE`                                                       |
-| Respaldo en la nube de Android | Desactivado (`allowBackup=false`, `data_extraction_rules`)                         |
-| Respaldos                      | AES-256-GCM con clave derivada por PBKDF2-SHA256 (310 000 iteraciones)             |
-| Auditoría                      | Bitácora de cada alta, cambio, borrado, importación y restauración                 |
-| Repositorio                    | `.gitignore` excluye Excel, CSV, bases, respaldos (`.ctbk`), APK y llaves de firma |
+| Medida                         | Implementación                                                                                                                                                                   |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Base cifrada                   | SQLCipher; clave aleatoria guardada en el Android Keystore                                                                                                                       |
+| Sin red                        | El permiso `INTERNET` se elimina del manifiesto de release                                                                                                                       |
+| Bloqueo                        | PIN de 4 a 8 dígitos (PBKDF2-SHA256), al abrir y al volver de segundo plano                                                                                                      |
+| Capturas de pantalla           | Bloqueadas con `FLAG_SECURE`                                                                                                                                                     |
+| Respaldo en la nube de Android | Desactivado (`allowBackup=false`, `data_extraction_rules`)                                                                                                                       |
+| Respaldos                      | AES-256-GCM con clave derivada por PBKDF2-SHA256 (310 000 iteraciones)                                                                                                           |
+| Auditoría                      | Bitácora de cada alta, cambio, borrado, importación y restauración                                                                                                               |
+| Repositorio                    | `.gitignore` excluye Excel, CSV, bases, respaldos (`.ctbk`), APK y llaves de firma                                                                                               |
+| Datos de ejemplo               | Los pediatras del seed versionado son ficticios; el catálogo real de la clínica (`catalogos-seed.real.json`) solo existe en local y, si está presente, la app lo usa al compilar |
 
 ## Estructura
 

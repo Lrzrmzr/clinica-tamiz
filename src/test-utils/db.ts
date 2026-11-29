@@ -1,6 +1,7 @@
 import { prepareDatabase } from '@/core/db/setup';
 import { createMemoryDb } from '@/core/db/sqljs-node';
 import type { SqlJsAdapter } from '@/core/db/sqljs-adapter';
+import type { SeedFile } from '@/core/db/seed/seed-types';
 
 export interface TestDb {
   db: SqlJsAdapter;
@@ -8,10 +9,10 @@ export interface TestDb {
   deviceId: string;
 }
 
-/** Base en memoria migrada y con seed, lista para pruebas de integración. */
-export async function createTestDb(): Promise<TestDb> {
+/** Base en memoria migrada y con seed (el ficticio por defecto), lista para pruebas de integración. */
+export async function createTestDb(seed?: SeedFile): Promise<TestDb> {
   const db = await createMemoryDb();
-  const { adminId, deviceId } = await prepareDatabase(db);
+  const { adminId, deviceId } = await prepareDatabase(db, seed);
   return { db, adminId, deviceId };
 }
 

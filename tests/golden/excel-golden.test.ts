@@ -4,7 +4,7 @@ import type { FilaMapeada } from '@/features/importacion/mapper';
 import { buildCompatWorkbook, workbookBytes } from '@/features/reportes/export/excel-compat';
 import { loadFacts } from '@/features/reportes/engine/facts';
 import { createTestDb, type TestDb } from '@/test-utils/db';
-import { goldenAvailable, readGolden } from './fixtures';
+import { goldenAvailable, readGolden, readRealSeed } from './fixtures';
 
 /**
  * Golden tests (§11.1): cifras calculadas a partir de las hojas tal como
@@ -65,7 +65,7 @@ describe.skipIf(!goldenAvailable)('golden: importación de los Excel reales', ()
   let generoM: string;
 
   beforeAll(async () => {
-    t = await createTestDb();
+    t = await createTestDb(readRealSeed());
     generoM = (await t.db.get<{ id: string }>(
       "SELECT id FROM catalogo_items WHERE catalogo = 'genero' AND code = 'M'",
     ))!.id;
@@ -139,7 +139,7 @@ describe.skipIf(!goldenAvailable)('golden: importación de los Excel reales', ()
     const bytes = workbookBytes(
       buildCompatWorkbook(facts, { incluirConteo: false, indicadores: 'incluido' }, { weekStart: 6 }),
     );
-    const t2 = await createTestDb();
+    const t2 = await createTestDb(readRealSeed());
     const a = await analizarArchivo(t2.db, bytes, 'roundtrip');
     expect(a.desconocidos).toEqual([]);
     expect(a.filas).toHaveLength(facts.length);

@@ -40,3 +40,8 @@ local.properties
 Thumbs.db
 *.log
 npm-debug.log*
+
+# Catálogo real de la clínica (nombres de pediatras): solo local
+tests/golden/*.real.json
+*.real.json
+catalogo-real-clinica.json

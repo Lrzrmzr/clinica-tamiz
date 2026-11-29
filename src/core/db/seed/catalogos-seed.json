@@ -4,7 +4,8 @@
     "registros_analizados": 293,
     "generado": "2026-10-15",
     "nota": "Estructura por clasificación (ver §2 del plan). aliases = valores tal como aparecen en Excel, comparados normalizados (mayúsculas, sin acentos ni espacios extra). Solo los usa el importador. Todos los catálogos son configurables por el administrador; 'proteccion' define las salvaguardas (§9.7).",
-    "version": 3
+    "version": 3,
+    "nota_privacidad": "Los nombres de pediatras de este archivo son FICTICIOS. El catálogo real de la clínica no se versiona: se carga en la app con \"Importar configuración\"."
   },
   "clasificacion_campos": {
     "dato_capturado": {
